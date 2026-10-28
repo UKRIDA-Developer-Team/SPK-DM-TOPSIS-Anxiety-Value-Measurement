@@ -8,9 +8,10 @@ Final project for Data Mining and Decision Support Systems. A Random Forest pred
 | `code/` | The team's Colab notebooks, weeks 5–8 (`EskulSPK2026_Week8_TOPSIS_fix.ipynb` is the final one) |
 | `PPT-Doc_CRISP-DM/` | CRISP-DM phase documents (phases 1-6) matching the built system |
 | `deliverables/laporan-dm/` | Laporan Teknis Data Mining (.docx) |
-| `deliverables/user-manual/` | User Manual (.docx) with annotated screenshots |
-| `deliverables/ppt/` | Final presentation (.pptx, about 15 minutes, speaker notes included) |
-| `deliverables/build/` | Scripts that rebuild the documents: `node build_laporan.js`, `node build_manual.js`, `node build_ppt.js` (after `npm install`) |
+| `deliverables/ppt/` | Final presentation (.pptx, about 15 minutes, speaker notes included) and the Fase 4 timeline deck |
+| `deliverables/uts/` | UTS: laporan (.docx), TOPSIS spreadsheet with traceable formulas (.xlsx), README, and their sources |
+| `deliverables/pkm/` | PKM-KC proposal (.docx) |
+| `deliverables/build/` | Scripts that rebuild the documents (after `npm install`): `node build_laporan.js`, `node build_ppt.js`, `node build_fase4.js`, `node build_pkm.js`, `node build_uts.js`; the UTS data, spreadsheet and figures come from `uts_data.py`, `build_uts_xlsx.py` and `uts_figures.py` (run from `app/` with `.venv/bin/python`) |
 
 Quick start: `cd app && pip install -r requirements.txt && streamlit run streamlit_app.py`.
 
@@ -24,5 +25,3 @@ The data pipeline, Random Forest, and app structure are adapted from Kelompok 1'
 | Yedija Teofilus | 412024011 |
 | Juanito Dante | 412024001 |
 | Kevin Stevanus | 412025010 |
-# SPK-DM-TOPSIS-Anxiety-Value-Measurement
-# SPK-DM-TOPSIS-Anxiety-Value-Measurement

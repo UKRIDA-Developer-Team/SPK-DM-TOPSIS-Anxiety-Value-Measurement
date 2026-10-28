@@ -2,13 +2,20 @@ __pycache__/
 *.pyc
 .venv/
 .ipynb_checkpoints/
+.pytest_cache/
 .DS_Store
+
+# Local only: legacy folders, Kelompok 1 reference repo, submissions, study material, course rubrics
+_archive/
 
 # Confidential questionnaire data and reports that contain answer examples
 app/data/private/
 app/reports/private/
-.pytest_cache/
 
-# Deliverable build tooling
+# Deliverable build tooling and intermediate outputs
 deliverables/build/node_modules/
-rubricGuide/
+*.compiled.md
+*.preview.pdf
+
+# Per-user Claude Code settings
+.claude/settings.local.json
