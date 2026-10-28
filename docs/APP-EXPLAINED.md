@@ -9,7 +9,7 @@ Contents:
 1. What the app is for
 2. The big picture
 3. Who does what: data mining vs. decision support
-4. The pages, one by one
+4. The interface
 5. Inside the code, step by step
 6. A full example: the demo class
 7. Results on the 20,000-student reference data
@@ -17,6 +17,7 @@ Contents:
 9. What is in the archive
 10. Limitations and open decisions
 11. File map
+12. Questions and answers (for the presentation)
 
 ---
 
@@ -616,3 +617,166 @@ SPKDM/
 ├── deliverables/                coursework documents (unchanged)
 └── README.md                    setup, run, switch to real data
 ```
+
+---
+
+## 12. Questions and answers (for the presentation)
+
+Answers to questions that came up while preparing the presentation, in plain terms first and with details after.
+
+### How many alternatives are there? Are they the *Saran*?
+
+No. In TOPSIS the alternatives are the **students** being ranked: 12 in the example class, 20,000 in the synthetic
+reference data, and as many as are in an uploaded file. TOPSIS compares each student with the others on C1–C8 and
+ranks them, which answers "who should be seen first". Our Week 5–8 notebooks do the same.
+
+The *Saran* are five kinds of intervention plus a referral. They are chosen by rules *after* TOPSIS has ranked the
+students:
+
+| Label | Suggestion in the app | When |
+|---|---|---|
+| Konseling | Jadwalkan konseling individual | Top 20% of the group (= priority Tinggi) |
+| Olahraga | Ajak ikut kegiatan fisik terjadwal | Exercise days in the group's lowest quarter |
+| Belajar | Dampingi pengaturan waktu belajar | Study hours in the highest quarter, or grade in the lowest quarter |
+| Tidur | Bicarakan pola tidur | Sleep hours in the lowest quarter |
+| Chill/Healing | Cukup dipantau | None of the above |
+| + Rujukan | Pertimbangkan rujukan ke psikolog | Predicted anxiety in the top 10%, whatever the rank |
+
+When several areas apply, the most severe becomes the main suggestion and the others follow. This differs from
+Kelompok 1's SMART project, which used the five interventions as its alternatives. A suggested way to say it:
+
+> "Dalam TOPSIS kami, alternatifnya adalah **siswa** (12 di kelas contoh). Hasil TOPSIS, yaitu peringkat, menentukan
+> siapa ditangani lebih dulu. Lima bentuk penanganan (Konseling, Olahraga, Belajar, Tidur, Chill/Healing) adalah
+> **alternatif tindakan** yang dipilih dengan aturan setelah peringkat diketahui."
+
+### What does data mining do, in short?
+
+Two jobs:
+1. **Predict** each student's anxiety (0–10) from 11 questionnaire answers with a Random Forest. The prediction
+   becomes criterion **C3** and drives the referral rule (top 10% → psychologist).
+2. **Check** the decision. On students the model never saw, the ranking agrees with measured anxiety at
+   ρ = 0.71 (Spearman), and 61% of the most anxious students land in the top 20% of the ranking.
+
+Accuracy on 4,000 unseen students: the prediction is off by about 0.77 points on average (MAE). Always guessing the
+average would be off by 1.22. R² is 0.60. The model relies most on stress (0.45) and burnout (0.31).
+
+> "Data mining (Random Forest) memperkirakan tingkat kecemasan siswa dari jawaban kuesioner, hasilnya menjadi salah
+> satu kriteria TOPSIS (C3) dan dasar aturan rujukan, lalu dipakai lagi untuk menguji apakah peringkat TOPSIS sejalan
+> dengan kecemasan yang terukur."
+
+### Isn't anxiety already in the data? Why predict it?
+
+Yes. The Kaggle data has a measured `anxiety_score`, and our questionnaire has five GAD-7-style items that measure
+it. The measured score is used as the **training target** and as the **yardstick for validation**. The decision uses
+the prediction because:
+1. **Routine screening can then skip symptom questions.** The anxiety items only need answering once, by a consented
+   sample, to train the model. After that a school can screen with lifestyle and pressure questions alone, without
+   asking minors clinical symptom questions every time. This ties to the ethics/permission problem in the logbook
+   (24/09).
+2. **It still works when the symptom items are skipped** or left blank.
+3. **It follows the team's notebooks** (RF prediction as C3).
+
+The weak spot: when a student *has* answered the anxiety items, the measured score is more direct. The prediction
+is off by about 0.77 points and leans on stress and burnout, which are self-reported too. If asked:
+
+> "Skor terukur dipakai untuk melatih dan menguji model. Untuk skrining rutin, kami memakai prediksi supaya sekolah
+> tidak perlu menanyakan gejala kecemasan secara langsung kepada siswa setiap kali; butir gejala cukup diisi sekali
+> oleh sampel yang sudah memberi izin."
+
+An alternative design, not implemented: use the measured score as C3 when available and the prediction only when it
+is missing. That makes data mining matter less in the decision.
+
+### How does the model learn from the synthetic data?
+
+Simply put, the model is shown 16,000 example students: their answers and their actual anxiety. It builds 200
+decision trees, each a chain of yes/no questions ("Is stress above 5? Is burnout above 3?") that sorts students into
+groups with similar anxiety. Each tree learns from a different random sample. To predict a new student, all 200 trees
+guess and the model takes the average. Tested on 4,000 students it never saw, its guesses are off by about 0.8
+points on a 0–10 scale.
+
+> "Model mempelajari pola dari 16.000 contoh siswa: jawaban apa yang biasanya muncul bersama kecemasan tinggi. Setelah
+> belajar, model bisa memperkirakan tingkat kecemasan siswa baru hanya dari jawaban kuesionernya, dengan selisih
+> rata-rata sekitar 0,8 dari skala 10."
+
+Step by step (`scripts/train_model.py`, `spk/model.py`):
+1. **Load** `data/synthetic/students_synthetic.csv`: 20,000 students with 11 answers each and a measured anxiety
+   score. Columns that would leak the answer (mental health index, depression score, risk level, dropout risk) were
+   already removed.
+2. **Encode:** gender becomes 0/1/2; everything else is already numeric.
+3. **Split:** 16,000 to learn from, 4,000 held out (random seed 42). The held-out IDs are saved so every later check
+   uses unseen students.
+4. **Build 200 trees.** Each tree gets a bootstrap sample (drawn with replacement). At each split it tries a random 3
+   of the 11 answers and picks the yes/no question that makes the groups most uniform in anxiety. It stops at depth
+   10, never making a group smaller than 2 students. Each final group (leaf) stores its students' average anxiety.
+   These settings come from the notebook.
+5. **Predict by averaging** the 200 trees' answers, clipped to 0–10. The trees differ because of the randomness, so
+   averaging cancels out their individual mistakes.
+6. **Evaluate:**
+   - 5-fold cross-validation on the 16,000 gives MAE 0.77 ± 0.005, so the result is stable;
+   - on the 4,000 held-out students, MAE is 0.77 and R² 0.60;
+   - the always-the-average baseline has MAE 1.22.
+7. **Save** the trees (`models/rf_anxiety.joblib`) and the model card (`models/model_card.json`). The card records
+   the metrics, settings, held-out IDs and the referral threshold: the 90th percentile of predictions over all
+   20,000 students, 4.53.
+
+With real questionnaire data the same steps run on that file (see `docs/questionnaire-format.md`). Because this data
+is synthetic, the model is largely rediscovering the rules that generated it, which is why stress and burnout
+dominate. Real SMA data may give different importances.
+
+### Given a student's answers, how is C3 calculated?
+
+C3 is not calculated *from* C1–C8. The app takes **11 answers**:
+
+```
+11 answers ──┬──► 7 of them go straight in as C1, C2, C4, C5, C6, C7, C8
+             └──► all 11 go into the model ──► predicted anxiety = C3
+```
+
+The model also uses four answers that are not criteria themselves: age, gender, exam pressure and stress level.
+Stress is the one it relies on most.
+
+Worked example, traced through the saved model, **DUMMY-04**:
+- **Tree #1 asks its questions in order:**
+  1. stress 8.46 > 4.31;
+  2. exam pressure 6.77 > 6.71;
+  3. family expectation 6.84 ≤ 7.22;
+  4. stress > 5.72;
+  5. financial stress 9.59 > 3.53;
+  6. burnout 6.14 > 4.98;
+  7. three more questions about stress and burnout;
+  8. sleep 3.67 ≤ 4.05.
+
+  It ends in a group of **5 training students** with similar answers, whose average anxiety was **4.29**. That is
+  tree #1's guess.
+- **All 200 trees answer differently,** because each learned from a different sample: 4.29, 7.04, 6.71, 6.87,
+  5.88, … The lowest is 3.48 and the highest 8.31.
+- **The average of the 200 guesses is 5.895**, shown as 5,9. That is DUMMY-04's C3.
+
+> "Setiap pohon mencari siswa-siswa dalam data latih yang jawabannya paling mirip, lalu mengambil rata-rata
+> kecemasan mereka. Model merata-ratakan tebakan dari 200 pohon itu. Hasilnya adalah C3."
+
+### How is stress level obtained from the questionnaire?
+
+There is no direct "how stressed are you?" question. Stress level is **built from four workload questions**, each
+scored 0–1, averaged and scaled to 0–10 (`derive()` in `spk/data/questionnaire.py`):
+
+| Question | Options → score |
+|---|---|
+| Too many school tasks at the same time | Tidak pernah · Jarang · Kadang-kadang · Sering · Sangat sering → 0 · 0.25 · 0.5 · 0.75 · 1 |
+| Study time is not enough | Tidak pernah · Jarang · Kadang-kadang · Sering → 0 · 0.33 · 0.67 · 1 |
+| Tasks submitted late | Tidak pernah · 1 · 2-3 · 4-5 → 0 · 0.33 · 0.67 · 1 |
+| Studying late into the night | Tidak pernah · 1 kali · 2-3 kali · 4-5 kali → 0 · 0.33 · 0.67 · 1 |
+
+**Stress level = 10 × the average of the four scores.** For example, the first respondent in the synthetic export
+answered "Sering" (0.75), "Jarang" (0.33), "Tidak pernah" (0) and "1 kali" (0.33). The average is 0.35, so the stress
+level is 3.5.
+
+**Caveat:** in the Kaggle training data, stress level is a student's *own* 0–10 rating of how stressed they feel.
+Ours is a *workload* proxy. Stress carries the most weight in the model (0.45 importance), so this mismatch has the
+biggest effect on C3. Two fixes:
+- add one direct item to the form, e.g. "Secara umum, seberapa stres Anda dalam sebulan terakhir? (0–10)";
+- retrain the model on the real questionnaire data, so it learns what our proxy means. This is already planned.
+
+Whether these four items are an acceptable stand-in for stress, or a short validated stress scale should be added,
+is a question for the psychology consultation.
+
