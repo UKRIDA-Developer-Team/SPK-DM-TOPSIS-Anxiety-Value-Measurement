@@ -1,0 +1,3084 @@
+{
+  "criteria": [
+    "study_hours_per_day",
+    "academic_performance",
+    "rf_anxiety_score",
+    "sleep_hours",
+    "physical_activity",
+    "financial_stress",
+    "family_expectation",
+    "burnout_score"
+  ],
+  "criteria_type": {
+    "study_hours_per_day": "benefit",
+    "academic_performance": "cost",
+    "rf_anxiety_score": "benefit",
+    "sleep_hours": "cost",
+    "physical_activity": "cost",
+    "financial_stress": "benefit",
+    "family_expectation": "benefit",
+    "burnout_score": "benefit"
+  },
+  "alternatives": [
+    "Counseling",
+    "Exercise",
+    "Study",
+    "Sleep",
+    "Relaxation"
+  ],
+  "reference": {
+    "study_hours_per_day": {
+      "norm": 540.4253963111966,
+      "min": 0.0,
+      "max": 13.2274332022389,
+      "q25": 3.7334551537088005,
+      "q75": 6.338628769578758
+    },
+    "academic_performance": {
+      "norm": 7127.191435856074,
+      "min": 48.37195096565672,
+      "max": 92.89366997522322,
+      "q25": 67.15376486840955,
+      "q75": 74.91913682568155
+    },
+    "rf_anxiety_score": {
+      "norm": 322.0824209616888,
+      "min": 0.36695553548331766,
+      "max": 7.091249383126152,
+      "q25": 2.173426462826587,
+      "q75": 3.8064765133236222
+    },
+    "sleep_hours": {
+      "norm": 666.5773241178023,
+      "min": 3.0,
+      "max": 10.0,
+      "q25": 5.4761897412782226,
+      "q75": 7.542902377566426
+    },
+    "physical_activity": {
+      "norm": 335.89211714245164,
+      "min": 0.0,
+      "max": 7.0,
+      "q25": 1.990102143782265,
+      "q75": 4.035835463309411
+    },
+    "financial_stress": {
+      "norm": 536.9243394460158,
+      "min": 0.0,
+      "max": 10.0,
+      "q25": 3.6004661980172195,
+      "q75": 6.346344723024418
+    },
+    "family_expectation": {
+      "norm": 629.8301806001506,
+      "min": 0.0,
+      "max": 10.0,
+      "q25": 4.68376797956939,
+      "q75": 7.320971425778704
+    },
+    "burnout_score": {
+      "norm": 246.71911333711634,
+      "min": 0.0,
+      "max": 9.854597899553744,
+      "q25": 0.14334399841964593,
+      "q75": 2.9292981960463798
+    }
+  },
+  "reference_n": 10000,
+  "weights": {
+    "A": {
+      "study_hours_per_day": 0.125,
+      "academic_performance": 0.125,
+      "rf_anxiety_score": 0.125,
+      "sleep_hours": 0.125,
+      "physical_activity": 0.125,
+      "financial_stress": 0.125,
+      "family_expectation": 0.125,
+      "burnout_score": 0.125
+    },
+    "B": {
+      "study_hours_per_day": 0.08,
+      "academic_performance": 0.05,
+      "rf_anxiety_score": 0.25,
+      "sleep_hours": 0.15,
+      "physical_activity": 0.07,
+      "financial_stress": 0.1,
+      "family_expectation": 0.1,
+      "burnout_score": 0.2
+    },
+    "C": {
+      "study_hours_per_day": 0.08918158296104266,
+      "academic_performance": 0.0033111306580797927,
+      "rf_anxiety_score": 0.08193540187730695,
+      "sleep_hours": 0.02807830978783998,
+      "physical_activity": 0.14102494274843033,
+      "financial_stress": 0.09305534027458494,
+      "family_expectation": 0.05770069054907045,
+      "burnout_score": 0.5057126011436449
+    }
+  },
+  "ci_q80": {
+    "A": 0.4577856725918452,
+    "B": 0.4192298950679323,
+    "C": 0.34520198327172963
+  },
+  "scenario_q80_A": {
+    "A|study_hours_per_day|-0.20": 0.45904604372869373,
+    "A|study_hours_per_day|-0.10": 0.45843985773830986,
+    "A|study_hours_per_day|+0.10": 0.4576462382714779,
+    "A|study_hours_per_day|+0.20": 0.45694659067465265,
+    "A|academic_performance|-0.20": 0.4576746939471005,
+    "A|academic_performance|-0.10": 0.457846743803519,
+    "A|academic_performance|+0.10": 0.4578337341238377,
+    "A|academic_performance|+0.20": 0.45795117268190105,
+    "A|rf_anxiety_score|-0.20": 0.45516795406013605,
+    "A|rf_anxiety_score|-0.10": 0.4564377777115183,
+    "A|rf_anxiety_score|+0.10": 0.4594790725968656,
+    "A|rf_anxiety_score|+0.20": 0.4609397650197736,
+    "A|sleep_hours|-0.20": 0.4568644018634543,
+    "A|sleep_hours|-0.10": 0.45725066771245026,
+    "A|sleep_hours|+0.10": 0.4586815427588188,
+    "A|sleep_hours|+0.20": 0.45925262467228406,
+    "A|physical_activity|-0.20": 0.4509675529482649,
+    "A|physical_activity|-0.10": 0.45455324051032736,
+    "A|physical_activity|+0.10": 0.46172293218079563,
+    "A|physical_activity|+0.20": 0.46540664689744843,
+    "A|financial_stress|-0.20": 0.45483765040443735,
+    "A|financial_stress|-0.10": 0.45634533286477047,
+    "A|financial_stress|+0.10": 0.45945966364927954,
+    "A|financial_stress|+0.20": 0.4617849268451245,
+    "A|family_expectation|-0.20": 0.45360710261214704,
+    "A|family_expectation|-0.10": 0.45545353176133085,
+    "A|family_expectation|+0.10": 0.4604096061020921,
+    "A|family_expectation|+0.20": 0.4628947705675933,
+    "A|burnout_score|-0.20": 0.47828494831476853,
+    "A|burnout_score|-0.10": 0.46831616422465316,
+    "A|burnout_score|+0.10": 0.44884094283742376,
+    "A|burnout_score|+0.20": 0.44000206553950366
+  },
+  "deltas": [
+    -0.2,
+    -0.1,
+    0.1,
+    0.2
+  ],
+  "safety_percentile": 90,
+  "rf_metrics": {
+    "mae": 0.7667788502385423,
+    "mse": 0.9112285623486327,
+    "rmse": 0.9545829258627208,
+    "r2": 0.613622034076458
+  },
+  "students": [
+    {
+      "id": "S01",
+      "source": "Contoh aplikasi: Risiko tinggi",
+      "features": {
+        "age": 17,
+        "gender": "Female",
+        "study_hours_per_day": 9.0,
+        "academic_performance": 58.0,
+        "exam_pressure": 9.5,
+        "stress_level": 8.5,
+        "sleep_hours": 4.5,
+        "physical_activity": 0.5,
+        "financial_stress": 8.0,
+        "family_expectation": 9.0,
+        "burnout_score": 8.0
+      },
+      "actual_anxiety": null,
+      "app": {
+        "A": {
+          "preference": 0.8087862062168915,
+          "d_plus": 0.0015066508000588226,
+          "d_minus": 0.006372753558016928,
+          "percentile": 99.79408290119768,
+          "label": "Counseling",
+          "flags": {
+            "Counseling": true,
+            "Exercise": true,
+            "Study": true,
+            "Sleep": true,
+            "Relaxation": false
+          }
+        },
+        "B": {
+          "preference": 0.8317205420448323,
+          "d_plus": 0.0017536719523431783,
+          "d_minus": 0.008667516549526041,
+          "percentile": 99.65574740463273,
+          "label": "Counseling",
+          "flags": {
+            "Counseling": true,
+            "Exercise": true,
+            "Study": true,
+            "Sleep": true,
+            "Relaxation": false
+          }
+        },
+        "C": {
+          "preference": 0.8124093114393545,
+          "d_plus": 0.0038895236010557466,
+          "d_minus": 0.01684457376219539,
+          "percentile": 99.5839163436658,
+          "label": "Counseling",
+          "flags": {
+            "Counseling": true,
+            "Exercise": true,
+            "Study": true,
+            "Sleep": true,
+            "Relaxation": false
+          }
+        }
+      },
+      "rf_score": 6.626386599922222,
+      "rf_percentile": 99.65469460889248,
+      "safety": true,
+      "sensitivity_A": [
+        {
+          "criterion": "study_hours_per_day",
+          "delta": -0.2,
+          "preference": 0.8182856010116678,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": -0.1,
+          "preference": 0.8136049108855506,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": 0.1,
+          "preference": 0.8038992670557961,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": 0.2,
+          "preference": 0.7990030750083694,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": -0.2,
+          "preference": 0.8088795131835013,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": -0.1,
+          "preference": 0.8088353645203392,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": 0.1,
+          "preference": 0.8087320983686778,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": 0.2,
+          "preference": 0.8086731067044124,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": -0.2,
+          "preference": 0.8050034953123959,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": -0.1,
+          "preference": 0.8068246011956021,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": 0.1,
+          "preference": 0.8108693286755597,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": 0.2,
+          "preference": 0.8130552705946117,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": -0.2,
+          "preference": 0.8090299096570636,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": -0.1,
+          "preference": 0.8089141856656086,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": 0.1,
+          "preference": 0.8086463966024062,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": 0.2,
+          "preference": 0.808495213136272,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": -0.2,
+          "preference": 0.8050662691911715,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": -0.1,
+          "preference": 0.8068569761720547,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": 0.1,
+          "preference": 0.8108353510511602,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": 0.2,
+          "preference": 0.8129860650540292,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": -0.2,
+          "preference": 0.8090764685432495,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": -0.1,
+          "preference": 0.8089370451129738,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": 0.1,
+          "preference": 0.8086253093636145,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": 0.2,
+          "preference": 0.8084557223054221,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": -0.2,
+          "preference": 0.8070463227084029,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": -0.1,
+          "preference": 0.8078770155041041,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": 0.1,
+          "preference": 0.8097683025854686,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": 0.2,
+          "preference": 0.8108174996357101,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": -0.2,
+          "preference": 0.8082798994644576,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": -0.1,
+          "preference": 0.8085386087360555,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": 0.1,
+          "preference": 0.8090195542650178,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": 0.2,
+          "preference": 0.8092369479747897,
+          "label": "Counseling",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "source": "Contoh aplikasi: Risiko rendah",
+      "features": {
+        "age": 16,
+        "gender": "Male",
+        "study_hours_per_day": 3.0,
+        "academic_performance": 85.0,
+        "exam_pressure": 3.0,
+        "stress_level": 2.0,
+        "sleep_hours": 8.0,
+        "physical_activity": 5.0,
+        "financial_stress": 2.0,
+        "family_expectation": 4.0,
+        "burnout_score": 1.0
+      },
+      "actual_anxiety": null,
+      "app": {
+        "A": {
+          "preference": 0.20015999394645265,
+          "d_plus": 0.006325176166484726,
+          "d_minus": 0.001582875592133198,
+          "percentile": 0.7603677673264617,
+          "label": "Relaxation",
+          "flags": {
+            "Counseling": false,
+            "Exercise": false,
+            "Study": false,
+            "Sleep": false,
+            "Relaxation": true
+          }
+        },
+        "B": {
+          "preference": 0.15448186556248736,
+          "d_plus": 0.008828373877640709,
+          "d_minus": 0.001613003448362892,
+          "percentile": 5.309344767536503,
+          "label": "Relaxation",
+          "flags": {
+            "Counseling": false,
+            "Exercise": false,
+            "Study": false,
+            "Sleep": false,
+            "Relaxation": true
+          }
+        },
+        "C": {
+          "preference": 0.11271614390612222,
+          "d_plus": 0.01846435901898566,
+          "d_minus": 0.0023456206647110367,
+          "percentile": 26.75826592886885,
+          "label": "Relaxation",
+          "flags": {
+            "Counseling": false,
+            "Exercise": false,
+            "Study": false,
+            "Sleep": false,
+            "Relaxation": true
+          }
+        }
+      },
+      "rf_score": 1.5378409517737108,
+      "rf_percentile": 10.574928572685522,
+      "safety": false,
+      "sensitivity_A": [
+        {
+          "criterion": "study_hours_per_day",
+          "delta": -0.2,
+          "preference": 0.1985617595425236,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": -0.1,
+          "preference": 0.19933988237843406,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": 0.1,
+          "preference": 0.20101092390640127,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": 0.2,
+          "preference": 0.20188228739424108,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": -0.2,
+          "preference": 0.20023705676328607,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": -0.1,
+          "preference": 0.2002006010024017,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": 0.1,
+          "preference": 0.20011528056153974,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": 0.2,
+          "preference": 0.2000665100790125,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": -0.2,
+          "preference": 0.20116872616799011,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": -0.1,
+          "preference": 0.20068274475723255,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": 0.1,
+          "preference": 0.1996058077195795,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": 0.2,
+          "preference": 0.19902546689600242,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": -0.2,
+          "preference": 0.19916319403414692,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": -0.1,
+          "preference": 0.1996369635128155,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": 0.1,
+          "preference": 0.2007302889503677,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": 0.2,
+          "preference": 0.20134572100030193,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": -0.2,
+          "preference": 0.19608570201064962,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": -0.1,
+          "preference": 0.1980600529937906,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": 0.1,
+          "preference": 0.20236030054930582,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": 0.2,
+          "preference": 0.20463697765494712,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": -0.2,
+          "preference": 0.20016514495776777,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": -0.1,
+          "preference": 0.2001626718234139,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": 0.1,
+          "preference": 0.2001571349296382,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": 0.2,
+          "preference": 0.20015411861396623,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": -0.2,
+          "preference": 0.19367067390568388,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": -0.1,
+          "preference": 0.19680217642160422,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": 0.1,
+          "preference": 0.20371014824600028,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": 0.2,
+          "preference": 0.2074200027797456,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": -0.2,
+          "preference": 0.21346062053393022,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": -0.1,
+          "preference": 0.20670644139301705,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": 0.1,
+          "preference": 0.193900311477125,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": 0.2,
+          "preference": 0.1879749121448132,
+          "label": "Relaxation",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "source": "Populasi notebook (indeks 10650, STU10651)",
+      "features": {
+        "age": 18,
+        "gender": "Female",
+        "study_hours_per_day": 2.992410191292898,
+        "academic_performance": 70.28095298480348,
+        "exam_pressure": 5.760931687769995,
+        "stress_level": 4.664722879183373,
+        "sleep_hours": 7.71336155444205,
+        "physical_activity": 1.9944787272171849,
+        "financial_stress": 2.2570592614140192,
+        "family_expectation": 6.43970364687245,
+        "burnout_score": 1.0065742154002868
+      },
+      "actual_anxiety": 3.1583533481839625,
+      "app": {
+        "A": {
+          "preference": 0.31977444844512587,
+          "d_plus": 0.0057950306767014246,
+          "d_minus": 0.0027242474707527826,
+          "percentile": 29.390851874285122,
+          "label": "Relaxation",
+          "flags": {
+            "Counseling": false,
+            "Exercise": false,
+            "Study": false,
+            "Sleep": false,
+            "Relaxation": true
+          }
+        },
+        "B": {
+          "preference": 0.24680203897700737,
+          "d_plus": 0.008250826027909096,
+          "d_minus": 0.0027035663826901484,
+          "percentile": 37.18116457005065,
+          "label": "Relaxation",
+          "flags": {
+            "Counseling": false,
+            "Exercise": false,
+            "Study": false,
+            "Sleep": false,
+            "Relaxation": true
+          }
+        },
+        "C": {
+          "preference": 0.1462121133090344,
+          "d_plus": 0.018318406190303598,
+          "d_minus": 0.0031370471791514684,
+          "percentile": 40.268859240667275,
+          "label": "Relaxation",
+          "flags": {
+            "Counseling": false,
+            "Exercise": false,
+            "Study": false,
+            "Sleep": false,
+            "Relaxation": true
+          }
+        }
+      },
+      "rf_score": 2.893863452368316,
+      "rf_percentile": 47.422227863153424,
+      "safety": false,
+      "sensitivity_A": [
+        {
+          "criterion": "study_hours_per_day",
+          "delta": -0.2,
+          "preference": 0.3239702515328603,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": -0.1,
+          "preference": 0.32194057521639463,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": 0.1,
+          "preference": 0.3174968914711121,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": 0.2,
+          "preference": 0.3151320039718736,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": -0.2,
+          "preference": 0.3191141234342344,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": -0.1,
+          "preference": 0.31942661396280825,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": 0.1,
+          "preference": 0.32015716640415914,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": 0.2,
+          "preference": 0.32057426540297534,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": -0.2,
+          "preference": 0.3177206312455528,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": -0.1,
+          "preference": 0.3187092426182373,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": 0.1,
+          "preference": 0.3209057714323371,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": 0.2,
+          "preference": 0.32209279456199996,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": -0.2,
+          "preference": 0.31971472586227223,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": -0.1,
+          "preference": 0.31974305675266596,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": 0.1,
+          "preference": 0.3198088147215269,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": 0.2,
+          "preference": 0.3198460625581676,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": -0.2,
+          "preference": 0.30069321685308886,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": -0.1,
+          "preference": 0.3100762641067411,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": 0.1,
+          "preference": 0.32966543003674337,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": 0.2,
+          "preference": 0.33964743727990493,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": -0.2,
+          "preference": 0.3221686922979317,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": -0.1,
+          "preference": 0.32102229139823807,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": 0.1,
+          "preference": 0.31843456759740774,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": 0.2,
+          "preference": 0.31701226748229433,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": -0.2,
+          "preference": 0.3114390552660865,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": -0.1,
+          "preference": 0.3154518317488642,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": 0.1,
+          "preference": 0.3243668135710318,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": 0.2,
+          "preference": 0.3291899511488286,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": -0.2,
+          "preference": 0.34528057970286335,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": -0.1,
+          "preference": 0.3323000368410368,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": 0.1,
+          "preference": 0.307820297610744,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": 0.2,
+          "preference": 0.29649998352720836,
+          "label": "Relaxation",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "source": "Populasi notebook (indeks 2041, STU02042)",
+      "features": {
+        "age": 29,
+        "gender": "Female",
+        "study_hours_per_day": 3.4014223388268374,
+        "academic_performance": 72.678924476059,
+        "exam_pressure": 4.445896483499142,
+        "stress_level": 2.4002226940019145,
+        "sleep_hours": 5.580064260277528,
+        "physical_activity": 3.065807119389659,
+        "financial_stress": 4.437897220210813,
+        "family_expectation": 7.4096652586117,
+        "burnout_score": 0.0
+      },
+      "actual_anxiety": 0.1737112475708455,
+      "app": {
+        "A": {
+          "preference": 0.29881543759941287,
+          "d_plus": 0.006204574065641177,
+          "d_minus": 0.002644129112305431,
+          "percentile": 20.017245796327693,
+          "label": "Relaxation",
+          "flags": {
+            "Counseling": false,
+            "Exercise": false,
+            "Study": false,
+            "Sleep": false,
+            "Relaxation": true
+          }
+        },
+        "B": {
+          "preference": 0.18942321336029258,
+          "d_plus": 0.009323452272693804,
+          "d_minus": 0.0021787920875779854,
+          "percentile": 16.18682209675092,
+          "label": "Relaxation",
+          "flags": {
+            "Counseling": false,
+            "Exercise": false,
+            "Study": false,
+            "Sleep": false,
+            "Relaxation": true
+          }
+        },
+        "C": {
+          "preference": 0.0914754928157574,
+          "d_plus": 0.020379905526402498,
+          "d_minus": 0.002051966553267876,
+          "percentile": 14.071074424311952,
+          "label": "Relaxation",
+          "flags": {
+            "Counseling": false,
+            "Exercise": false,
+            "Study": false,
+            "Sleep": false,
+            "Relaxation": true
+          }
+        }
+      },
+      "rf_score": 1.478805907216274,
+      "rf_percentile": 9.657426761776891,
+      "safety": false,
+      "sensitivity_A": [
+        {
+          "criterion": "study_hours_per_day",
+          "delta": -0.2,
+          "preference": 0.3006119121432803,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": -0.1,
+          "preference": 0.2997444547841849,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": 0.1,
+          "preference": 0.29783511856024036,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": 0.2,
+          "preference": 0.2968135176982258,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": -0.2,
+          "preference": 0.29831362116720606,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": -0.1,
+          "preference": 0.29855104213666683,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": 0.1,
+          "preference": 0.29910649585968035,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": 0.2,
+          "preference": 0.2994238762281024,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": -0.2,
+          "preference": 0.30257392424813623,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": -0.1,
+          "preference": 0.30076995450478494,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": 0.1,
+          "preference": 0.2967270497074404,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": 0.2,
+          "preference": 0.29452156116398587,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": -0.2,
+          "preference": 0.29528408730494443,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": -0.1,
+          "preference": 0.2969654688163126,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": 0.1,
+          "preference": 0.30082537412554416,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": 0.2,
+          "preference": 0.30298626714529353,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": -0.2,
+          "preference": 0.2879628386948449,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": -0.1,
+          "preference": 0.2932333527837826,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": 0.1,
+          "preference": 0.3046431222275238,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": 0.2,
+          "preference": 0.3106556460805373,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": -0.2,
+          "preference": 0.29456614476405185,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": -0.1,
+          "preference": 0.29660670420724544,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": 0.1,
+          "preference": 0.30117311461859636,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": 0.2,
+          "preference": 0.3036604722890879,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": -0.2,
+          "preference": 0.2868492261577578,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": -0.1,
+          "preference": 0.29264415603624455,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": 0.1,
+          "preference": 0.30529722793162467,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": 0.2,
+          "preference": 0.31202858004206335,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": -0.2,
+          "preference": 0.32734110374972636,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": -0.1,
+          "preference": 0.3127482725711696,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": 0.1,
+          "preference": 0.285631869109952,
+          "label": "Relaxation",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": 0.2,
+          "preference": 0.27323067059057515,
+          "label": "Relaxation",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "source": "Populasi notebook (indeks 8668, STU08669)",
+      "features": {
+        "age": 17,
+        "gender": "Female",
+        "study_hours_per_day": 2.1297255413246385,
+        "academic_performance": 67.20778372603903,
+        "exam_pressure": 2.3887227431848235,
+        "stress_level": 2.465161000808217,
+        "sleep_hours": 4.998243450392909,
+        "physical_activity": 4.260331037081523,
+        "financial_stress": 6.546426937736459,
+        "family_expectation": 1.893135796516618,
+        "burnout_score": 0.0
+      },
+      "actual_anxiety": 0.4172861296028307,
+      "app": {
+        "A": {
+          "preference": 0.2525425387127556,
+          "d_plus": 0.006554723438554354,
+          "d_minus": 0.002214636395336453,
+          "percentile": 5.832088096259385,
+          "label": "Sleep",
+          "flags": {
+            "Counseling": false,
+            "Exercise": false,
+            "Study": false,
+            "Sleep": true,
+            "Relaxation": false
+          }
+        },
+        "B": {
+          "preference": 0.16570216116637973,
+          "d_plus": 0.009559761837575795,
+          "d_minus": 0.001898690279405236,
+          "percentile": 8.14803696614178,
+          "label": "Sleep",
+          "flags": {
+            "Counseling": false,
+            "Exercise": false,
+            "Study": false,
+            "Sleep": true,
+            "Relaxation": false
+          }
+        },
+        "C": {
+          "preference": 0.0761779192572894,
+          "d_plus": 0.020440888524390535,
+          "d_minus": 0.0016855457214298266,
+          "percentile": 6.411112947351546,
+          "label": "Sleep",
+          "flags": {
+            "Counseling": false,
+            "Exercise": false,
+            "Study": false,
+            "Sleep": true,
+            "Relaxation": false
+          }
+        }
+      },
+      "rf_score": 1.0766114051554185,
+      "rf_percentile": 4.947682005950188,
+      "safety": false,
+      "sensitivity_A": [
+        {
+          "criterion": "study_hours_per_day",
+          "delta": -0.2,
+          "preference": 0.2562239984553085,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": -0.1,
+          "preference": 0.25444681742632697,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": 0.1,
+          "preference": 0.2505317519603983,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": 0.2,
+          "preference": 0.248434517301659,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": -0.2,
+          "preference": 0.25121470683490843,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": -0.1,
+          "preference": 0.2518437951104887,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": 0.1,
+          "preference": 0.2533095547704691,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": 0.2,
+          "preference": 0.25414334913533226,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": -0.2,
+          "preference": 0.25644590949043944,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": -0.1,
+          "preference": 0.2545722645771601,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": 0.1,
+          "preference": 0.25037401821389954,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": 0.2,
+          "preference": 0.24808404291091804,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": -0.2,
+          "preference": 0.24640361787762524,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": -0.1,
+          "preference": 0.24934198543219624,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": 0.1,
+          "preference": 0.2559830583416436,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": 0.2,
+          "preference": 0.2596412841435559,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": -0.2,
+          "preference": 0.2471003984344205,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": -0.1,
+          "preference": 0.24972876879966743,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": 0.1,
+          "preference": 0.25551135929197966,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": 0.2,
+          "preference": 0.25860589316702837,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": -0.2,
+          "preference": 0.23580056952229264,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": -0.1,
+          "preference": 0.2440114247681117,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": 0.1,
+          "preference": 0.2612911148791904,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": 0.2,
+          "preference": 0.27017049290202144,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": -0.2,
+          "preference": 0.25363075958278064,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": -0.1,
+          "preference": 0.25311210347113017,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": 0.1,
+          "preference": 0.251925087069322,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": 0.2,
+          "preference": 0.2512629235759537,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": -0.2,
+          "preference": 0.27528966201335936,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": -0.1,
+          "preference": 0.263725109582454,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": 0.1,
+          "preference": 0.2418461776090171,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": 0.2,
+          "preference": 0.23169204129281235,
+          "label": "Sleep",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "source": "Populasi notebook (indeks 1114, STU01115)",
+      "features": {
+        "age": 22,
+        "gender": "Other",
+        "study_hours_per_day": 4.072286443638221,
+        "academic_performance": 73.53845975340451,
+        "exam_pressure": 5.479452074571912,
+        "stress_level": 5.387876290348202,
+        "sleep_hours": 5.242704535651665,
+        "physical_activity": 3.2671354105457744,
+        "financial_stress": 5.367291571273855,
+        "family_expectation": 6.532127532760066,
+        "burnout_score": 1.545496486841853
+      },
+      "actual_anxiety": 3.40336623781644,
+      "app": {
+        "A": {
+          "preference": 0.36120467389374217,
+          "d_plus": 0.005275675207022416,
+          "d_minus": 0.002983112845138215,
+          "percentile": 47.93849844390504,
+          "label": "Sleep",
+          "flags": {
+            "Counseling": false,
+            "Exercise": false,
+            "Study": false,
+            "Sleep": true,
+            "Relaxation": false
+          }
+        },
+        "B": {
+          "preference": 0.30456914882337477,
+          "d_plus": 0.007586858741035181,
+          "d_minus": 0.0033227215978276887,
+          "percentile": 53.807452736169324,
+          "label": "Sleep",
+          "flags": {
+            "Counseling": false,
+            "Exercise": false,
+            "Study": false,
+            "Sleep": true,
+            "Relaxation": false
+          }
+        },
+        "C": {
+          "preference": 0.18262624450907378,
+          "d_plus": 0.017202115233633963,
+          "d_minus": 0.003843477578802411,
+          "percentile": 48.87053784899031,
+          "label": "Sleep",
+          "flags": {
+            "Counseling": false,
+            "Exercise": false,
+            "Study": false,
+            "Sleep": true,
+            "Relaxation": false
+          }
+        }
+      },
+      "rf_score": 3.322518123000408,
+      "rf_percentile": 61.55434562692884,
+      "safety": false,
+      "sensitivity_A": [
+        {
+          "criterion": "study_hours_per_day",
+          "delta": -0.2,
+          "preference": 0.3638853226388515,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": -0.1,
+          "preference": 0.3625861870756509,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": 0.1,
+          "preference": 0.35975772539635464,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": 0.2,
+          "preference": 0.3582615299896882,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": -0.2,
+          "preference": 0.3609567228539097,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": -0.1,
+          "preference": 0.36107402397058536,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": 0.1,
+          "preference": 0.3613485252694702,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": 0.2,
+          "preference": 0.3615054168252147,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": -0.2,
+          "preference": 0.3581376011604377,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": -0.1,
+          "preference": 0.3596161719736807,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": 0.1,
+          "preference": 0.36288660611184936,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": 0.2,
+          "preference": 0.36464572150939323,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": -0.2,
+          "preference": 0.3577008789365797,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": -0.1,
+          "preference": 0.35936887653516764,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": 0.1,
+          "preference": 0.3631998262611756,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": 0.2,
+          "preference": 0.365345479938045,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": -0.2,
+          "preference": 0.354085694849558,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": -0.1,
+          "preference": 0.35752893858215207,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": 0.1,
+          "preference": 0.3650715472327122,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": 0.2,
+          "preference": 0.3690899554141718,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": -0.2,
+          "preference": 0.35544658710077925,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": -0.1,
+          "preference": 0.3582183385019004,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": 0.1,
+          "preference": 0.3643768905758315,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": 0.2,
+          "preference": 0.3677066886130026,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": -0.2,
+          "preference": 0.3538239906334108,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": -0.1,
+          "preference": 0.3573713647612245,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": 0.1,
+          "preference": 0.3652901735931228,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": 0.2,
+          "preference": 0.3695945786809005,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": -0.2,
+          "preference": 0.3887627962642314,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": -0.1,
+          "preference": 0.3746654960070513,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": 0.1,
+          "preference": 0.3484844855298082,
+          "label": "Sleep",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": 0.2,
+          "preference": 0.33655091962846245,
+          "label": "Sleep",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "source": "Populasi notebook (indeks 13902, STU13903)",
+      "features": {
+        "age": 28,
+        "gender": "Female",
+        "study_hours_per_day": 2.531885536968689,
+        "academic_performance": 72.64606207359972,
+        "exam_pressure": 6.527159794210055,
+        "stress_level": 3.925652636619352,
+        "sleep_hours": 7.626015447073652,
+        "physical_activity": 0.906981456710458,
+        "financial_stress": 6.576870717915804,
+        "family_expectation": 4.224292017925157,
+        "burnout_score": 2.033244270395912
+      },
+      "actual_anxiety": 2.0992765757232563,
+      "app": {
+        "A": {
+          "preference": 0.38581169363826895,
+          "d_plus": 0.00524517470354442,
+          "d_minus": 0.003294835988966604,
+          "percentile": 57.711168562683,
+          "label": "Exercise",
+          "flags": {
+            "Counseling": false,
+            "Exercise": true,
+            "Study": false,
+            "Sleep": false,
+            "Relaxation": false
+          }
+        },
+        "B": {
+          "preference": 0.30221651701145047,
+          "d_plus": 0.007474664235755199,
+          "d_minus": 0.0032373466071237756,
+          "percentile": 53.17180776977436,
+          "label": "Exercise",
+          "flags": {
+            "Counseling": false,
+            "Exercise": true,
+            "Study": false,
+            "Sleep": false,
+            "Relaxation": false
+          }
+        },
+        "C": {
+          "preference": 0.23934393912400526,
+          "d_plus": 0.01618969756458,
+          "d_minus": 0.005094163035880411,
+          "percentile": 61.32590414155758,
+          "label": "Exercise",
+          "flags": {
+            "Counseling": false,
+            "Exercise": true,
+            "Study": false,
+            "Sleep": false,
+            "Relaxation": false
+          }
+        }
+      },
+      "rf_score": 2.863492742535507,
+      "rf_percentile": 46.29322652698747,
+      "safety": false,
+      "sensitivity_A": [
+        {
+          "criterion": "study_hours_per_day",
+          "delta": -0.2,
+          "preference": 0.394380529399286,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": -0.1,
+          "preference": 0.39022419300832145,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": 0.1,
+          "preference": 0.38119615751557984,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": 0.2,
+          "preference": 0.37642745739275757,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": -0.2,
+          "preference": 0.3855965419355216,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": -0.1,
+          "preference": 0.38569831181637493,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": 0.1,
+          "preference": 0.38593656934110687,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": 0.2,
+          "preference": 0.3860728096093419,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": -0.2,
+          "preference": 0.3863138601335157,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": -0.1,
+          "preference": 0.3860724688249476,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": 0.1,
+          "preference": 0.38553396453935435,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": 0.2,
+          "preference": 0.3852417193385112,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": -0.2,
+          "preference": 0.3862030133268219,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": -0.1,
+          "preference": 0.3860174008127464,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": 0.1,
+          "preference": 0.38558644393086,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": 0.2,
+          "preference": 0.3853422476131568,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": -0.2,
+          "preference": 0.36408643426178255,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": -0.1,
+          "preference": 0.3747937173407757,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": 0.1,
+          "preference": 0.39700060828794614,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": 0.2,
+          "preference": 0.4082464633531982,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": -0.2,
+          "preference": 0.3772479340607758,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": -0.1,
+          "preference": 0.3813781248304689,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": 0.1,
+          "preference": 0.39050405219237483,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": 0.2,
+          "preference": 0.3954120975508628,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": -0.2,
+          "preference": 0.38507247043910364,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": -0.1,
+          "preference": 0.3854252543102485,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": 0.1,
+          "preference": 0.38622947427124293,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": 0.2,
+          "preference": 0.3866761798580545,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": -0.2,
+          "preference": 0.4090585564210168,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": -0.1,
+          "preference": 0.39725124529407285,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": 0.1,
+          "preference": 0.3748667079745798,
+          "label": "Exercise",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": 0.2,
+          "preference": 0.3644913717012005,
+          "label": "Exercise",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "source": "Populasi notebook (indeks 3002, STU03003)",
+      "features": {
+        "age": 29,
+        "gender": "Male",
+        "study_hours_per_day": 2.231317068369812,
+        "academic_performance": 64.13454865382903,
+        "exam_pressure": 4.102360529976227,
+        "stress_level": 3.472193138072305,
+        "sleep_hours": 5.936557570549099,
+        "physical_activity": 2.2390176278705507,
+        "financial_stress": 5.512257315654199,
+        "family_expectation": 2.14306494982702,
+        "burnout_score": 0.9283852532429931
+      },
+      "actual_anxiety": 0.6109754212088205,
+      "app": {
+        "A": {
+          "preference": 0.30266460057654937,
+          "d_plus": 0.005954726213723485,
+          "d_minus": 0.0025845308190426534,
+          "percentile": 21.5710937613456,
+          "label": "Study",
+          "flags": {
+            "Counseling": false,
+            "Exercise": false,
+            "Study": true,
+            "Sleep": false,
+            "Relaxation": false
+          }
+        },
+        "B": {
+          "preference": 0.2109572765550543,
+          "d_plus": 0.008584331337850148,
+          "d_minus": 0.0022950939236504194,
+          "percentile": 24.140477748665205,
+          "label": "Study",
+          "flags": {
+            "Counseling": false,
+            "Exercise": false,
+            "Study": true,
+            "Sleep": false,
+            "Relaxation": false
+          }
+        },
+        "C": {
+          "preference": 0.1389549599542186,
+          "d_plus": 0.01848702280107103,
+          "d_minus": 0.002983425248996227,
+          "percentile": 38.23143450174906,
+          "label": "Study",
+          "flags": {
+            "Counseling": false,
+            "Exercise": false,
+            "Study": true,
+            "Sleep": false,
+            "Relaxation": false
+          }
+        }
+      },
+      "rf_score": 1.9765655021904525,
+      "rf_percentile": 19.716018391339443,
+      "safety": false,
+      "sensitivity_A": [
+        {
+          "criterion": "study_hours_per_day",
+          "delta": -0.2,
+          "preference": 0.3083371251144102,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": -0.1,
+          "preference": 0.3055927632850889,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": 0.1,
+          "preference": 0.29958614476308315,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": 0.2,
+          "preference": 0.2963895089500415,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": -0.2,
+          "preference": 0.301291346393351,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": -0.1,
+          "preference": 0.3019418818383587,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": 0.1,
+          "preference": 0.3034581175964897,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": 0.2,
+          "preference": 0.30432093464347515,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": -0.2,
+          "preference": 0.30473383706118373,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": -0.1,
+          "preference": 0.30373968456564376,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": 0.1,
+          "preference": 0.3015183191230632,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": 0.2,
+          "preference": 0.30031061935632003,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": -0.2,
+          "preference": 0.29964351346373225,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": -0.1,
+          "preference": 0.3010811238751135,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": 0.1,
+          "preference": 0.30438699026746646,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": 0.2,
+          "preference": 0.3062409821130076,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": -0.2,
+          "preference": 0.2841890798222394,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": -0.1,
+          "preference": 0.2932724575586273,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": 0.1,
+          "preference": 0.3122472573274494,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": 0.2,
+          "preference": 0.3219218611366141,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": -0.2,
+          "preference": 0.2941026854130034,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": -0.1,
+          "preference": 0.2982393817379316,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": 0.1,
+          "preference": 0.30733157619843604,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": 0.2,
+          "preference": 0.3121956643366871,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": -0.2,
+          "preference": 0.30427093239838643,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": -0.1,
+          "preference": 0.30350482031001724,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": 0.1,
+          "preference": 0.3017550150787882,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": 0.2,
+          "preference": 0.30078102421241126,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": -0.2,
+          "preference": 0.32645468761440083,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": -0.1,
+          "preference": 0.314371624876146,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": 0.1,
+          "preference": 0.29145185037261223,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": 0.2,
+          "preference": 0.2808006841136814,
+          "label": "Study",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "source": "Populasi notebook (indeks 19771, STU19772)",
+      "features": {
+        "age": 23,
+        "gender": "Female",
+        "study_hours_per_day": 9.089321099112816,
+        "academic_performance": 80.10506216604188,
+        "exam_pressure": 8.681042463835428,
+        "stress_level": 4.296344201710202,
+        "sleep_hours": 5.631238578352519,
+        "physical_activity": 4.174670236940322,
+        "financial_stress": 3.822231174569864,
+        "family_expectation": 5.2773802946428,
+        "burnout_score": 3.504886261869704
+      },
+      "actual_anxiety": 4.052988221542611,
+      "app": {
+        "A": {
+          "preference": 0.4475814911432684,
+          "d_plus": 0.004389257329778768,
+          "d_minus": 0.0035562717562445095,
+          "percentile": 77.42785701137122,
+          "label": "Study",
+          "flags": {
+            "Counseling": false,
+            "Exercise": false,
+            "Study": true,
+            "Sleep": false,
+            "Relaxation": false
+          }
+        },
+        "B": {
+          "preference": 0.4058126233629932,
+          "d_plus": 0.0061852707126112535,
+          "d_minus": 0.004224359238833976,
+          "percentile": 77.5867174621759,
+          "label": "Study",
+          "flags": {
+            "Counseling": false,
+            "Exercise": false,
+            "Study": true,
+            "Sleep": false,
+            "Relaxation": false
+          }
+        },
+        "C": {
+          "preference": 0.3623301055357094,
+          "d_plus": 0.0132355366973421,
+          "d_minus": 0.007520557972081387,
+          "percentile": 82.4445069494277,
+          "label": "Counseling",
+          "flags": {
+            "Counseling": true,
+            "Exercise": false,
+            "Study": true,
+            "Sleep": false,
+            "Relaxation": false
+          }
+        }
+      },
+      "rf_score": 3.3697186943978057,
+      "rf_percentile": 63.289402505396595,
+      "safety": false,
+      "sensitivity_A": [
+        {
+          "criterion": "study_hours_per_day",
+          "delta": -0.2,
+          "preference": 0.4331417996591251,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": -0.1,
+          "preference": 0.4402214196859698,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": 0.1,
+          "preference": 0.455120046284376,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": 0.2,
+          "preference": 0.46274839608936874,
+          "label": "Counseling",
+          "changed": true
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": -0.2,
+          "preference": 0.44812202122116374,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": -0.1,
+          "preference": 0.44786626796967655,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": 0.1,
+          "preference": 0.44726803740197535,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": 0.2,
+          "preference": 0.44692628560516595,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": -0.2,
+          "preference": 0.44762298079033613,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": -0.1,
+          "preference": 0.44760297856153547,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": 0.1,
+          "preference": 0.44755874379081023,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": 0.2,
+          "preference": 0.44753495877198923,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": -0.2,
+          "preference": 0.44576118002580417,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": -0.1,
+          "preference": 0.44662600496637883,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": 0.1,
+          "preference": 0.44862421412355413,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": 0.2,
+          "preference": 0.4497505203718114,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": -0.2,
+          "preference": 0.44933461939541197,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": -0.1,
+          "preference": 0.448489509678721,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": 0.1,
+          "preference": 0.4466200313440951,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": 0.2,
+          "preference": 0.44561447065623727,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": -0.2,
+          "preference": 0.44963730625546705,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": -0.1,
+          "preference": 0.4486503339725443,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": 0.1,
+          "preference": 0.44644012912983605,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": 0.2,
+          "preference": 0.4452356859542572,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": -0.2,
+          "preference": 0.4457065344564737,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": -0.1,
+          "preference": 0.4466030280426185,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": 0.1,
+          "preference": 0.448635173251281,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": 0.2,
+          "preference": 0.4497571067718444,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": -0.2,
+          "preference": 0.46256768074720617,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": -0.1,
+          "preference": 0.45490241516997143,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": 0.1,
+          "preference": 0.4406866709203486,
+          "label": "Study",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": 0.2,
+          "preference": 0.43426020778148644,
+          "label": "Study",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "source": "Populasi notebook (indeks 7879, STU07880)",
+      "features": {
+        "age": 25,
+        "gender": "Male",
+        "study_hours_per_day": 4.223896111629676,
+        "academic_performance": 76.2058190952495,
+        "exam_pressure": 3.9810351059574174,
+        "stress_level": 5.180616337664895,
+        "sleep_hours": 3.0,
+        "physical_activity": 3.8694799609875137,
+        "financial_stress": 8.319029271249214,
+        "family_expectation": 8.11546613939548,
+        "burnout_score": 4.285708852863755
+      },
+      "actual_anxiety": 3.858696765272962,
+      "app": {
+        "A": {
+          "preference": 0.5078954782097791,
+          "d_plus": 0.004029524517718261,
+          "d_minus": 0.00415882641037178,
+          "percentile": 90.03750964640697,
+          "label": "Counseling",
+          "flags": {
+            "Counseling": true,
+            "Exercise": false,
+            "Study": false,
+            "Sleep": true,
+            "Relaxation": false
+          }
+        },
+        "B": {
+          "preference": 0.4979301052879125,
+          "d_plus": 0.005326348949102027,
+          "d_minus": 0.005282430834749437,
+          "percentile": 91.08864080451437,
+          "label": "Counseling",
+          "flags": {
+            "Counseling": true,
+            "Exercise": false,
+            "Study": false,
+            "Sleep": true,
+            "Relaxation": false
+          }
+        },
+        "C": {
+          "preference": 0.4387514308846761,
+          "d_plus": 0.011654764391529689,
+          "d_minus": 0.009111015750949211,
+          "percentile": 90.7362893192746,
+          "label": "Counseling",
+          "flags": {
+            "Counseling": true,
+            "Exercise": false,
+            "Study": false,
+            "Sleep": true,
+            "Relaxation": false
+          }
+        }
+      },
+      "rf_score": 4.114606399083262,
+      "rf_percentile": 81.68949270117692,
+      "safety": false,
+      "sensitivity_A": [
+        {
+          "criterion": "study_hours_per_day",
+          "delta": -0.2,
+          "preference": 0.5180170429041782,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": -0.1,
+          "preference": 0.5130856956825998,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": 0.1,
+          "preference": 0.5025147379708889,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "study_hours_per_day",
+          "delta": 0.2,
+          "preference": 0.4970059271384631,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": -0.2,
+          "preference": 0.508334485607469,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": -0.1,
+          "preference": 0.5081267906403499,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": 0.1,
+          "preference": 0.5076408148019884,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "academic_performance",
+          "delta": 0.2,
+          "preference": 0.5073630919037084,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": -0.2,
+          "preference": 0.506021515933842,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": -0.1,
+          "preference": 0.5069240129974669,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": 0.1,
+          "preference": 0.508926145486583,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "rf_anxiety_score",
+          "delta": 0.2,
+          "preference": 0.5100063281938093,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": -0.2,
+          "preference": 0.5033305364658158,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": -0.1,
+          "preference": 0.5055071094444847,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": 0.1,
+          "preference": 0.5104828041371592,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "sleep_hours",
+          "delta": 0.2,
+          "preference": 0.5132557682842146,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": -0.2,
+          "preference": 0.5101958253095432,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": -0.1,
+          "preference": 0.5090878715589456,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": 0.1,
+          "preference": 0.5066306642437107,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "physical_activity",
+          "delta": 0.2,
+          "preference": 0.5053053391599636,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": -0.2,
+          "preference": 0.4981601731506894,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": -0.1,
+          "preference": 0.502860551441648,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": 0.1,
+          "preference": 0.5132126971558355,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "financial_stress",
+          "delta": 0.2,
+          "preference": 0.5187621340300169,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": -0.2,
+          "preference": 0.501345875300887,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": -0.1,
+          "preference": 0.504486822342613,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": 0.1,
+          "preference": 0.51154460182734,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "family_expectation",
+          "delta": 0.2,
+          "preference": 0.5154068876490179,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": -0.2,
+          "preference": 0.5192494870242913,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": -0.1,
+          "preference": 0.5134677716776053,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": 0.1,
+          "preference": 0.5026048756133948,
+          "label": "Counseling",
+          "changed": false
+        },
+        {
+          "criterion": "burnout_score",
+          "delta": 0.2,
+          "preference": 0.49763837140223793,
+          "label": "Counseling",
+          "changed": false
+        }
+      ]
+    }
+  ]
+}

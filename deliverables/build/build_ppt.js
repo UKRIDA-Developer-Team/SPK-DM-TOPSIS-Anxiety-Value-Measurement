@@ -8,50 +8,17 @@ const SCREENS = path.join(ROOT, 'ppt', 'screens');           // app screenshots 
 const OUT = path.join(ROOT, 'ppt', 'Presentasi-SPK-TOPSIS-Kecemasan.pptx');
 const { GROUP, MEMBERS } = require('./team');
 
-const C = { deep: '0F4C5C', teal: '1B7A8C', mint: 'D8EFEC', ice: 'F2F8F7', coral: 'E36414', ink: '1E2A30', mute: '5F6F75', white: 'FFFFFF', line: 'C9DAD7' };
-const H = 'Cambria', B = 'Calibri';
+const { kit } = require('./ppt_kit');
 
 const pres = new pptxgen();
 pres.layout = 'LAYOUT_WIDE';   // 13.33 x 7.5
 pres.author = GROUP;
 pres.title = 'SPK TOPSIS Kecemasan Siswa';
 
-const W = 13.33;
-function title(slide, text, sub) {
-  slide.addText(text, { x: 0.6, y: 0.35, w: W - 1.2, h: 0.8, fontFace: H, fontSize: 34, bold: true, color: C.deep, margin: 0, isTextBox: true });
-  if (sub) slide.addText(sub, { x: 0.6, y: 1.12, w: W - 1.2, h: 0.45, fontFace: B, fontSize: 16, color: C.mute, margin: 0, isTextBox: true });
-}
-function badge(slide, n, x, y, d = 0.55, fill = C.teal) {
-  slide.addShape(pres.shapes.OVAL, { x, y, w: d, h: d, fill: { color: fill }, line: { color: fill } });
-  slide.addText(String(n), { x, y, w: d, h: d, fontFace: B, fontSize: 18, bold: true, color: C.white, align: 'center', valign: 'middle', margin: 0, isTextBox: true });
-}
-function card(slide, x, y, w, h, fill = C.ice) {
-  slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.12, fill: { color: fill }, line: { color: C.line, width: 0.75 } });
-}
-function text(slide, t, o) { slide.addText(t, { fontFace: B, fontSize: 15, color: C.ink, margin: 0, isTextBox: true, valign: 'top', ...o }); }
-function bullets(slide, items, o) {
-  slide.addText(items.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < items.length - 1 } })),
-    { fontFace: B, fontSize: 15, color: C.ink, paraSpaceAfter: 6, valign: 'top', isTextBox: true, ...o });
-}
-function img(slide, file, x, y, w, maxH) {
-  const buf = fs.readFileSync(file);
-  const pw = buf.readUInt32BE(16), ph = buf.readUInt32BE(20);
-  let h = w * ph / pw;
-  if (maxH && h > maxH) { h = maxH; w = h * pw / ph; }
-  slide.addImage({ path: file, x, y, w, h, altText: path.basename(file) });
-  return { w, h };
-}
-function footer(slide, n) {
-  slide.addText(`${GROUP} · SPK TOPSIS Kecemasan Siswa`, { x: 0.6, y: 7.05, w: 6, h: 0.3, fontFace: B, fontSize: 10, color: C.mute, margin: 0, isTextBox: true });
-  slide.addText(String(n), { x: W - 1.1, y: 7.05, w: 0.5, h: 0.3, fontFace: B, fontSize: 10, color: C.mute, align: 'right', margin: 0, isTextBox: true });
-}
+const { C, H, B, W, title, badge, card, text, bullets, img, footer, table } = kit(pres, `${GROUP} · SPK TOPSIS Kecemasan Siswa`);
 
 // Numbers below come from the app (tests/test_topsis.py, Analysis page) and PPT-Doc_CRISP-DM/fase4-5.
 const LABELS = ['Konseling', 'Olahraga', 'Belajar', 'Tidur', 'Chill/Healing'];
-function table(slide, rows, o) {
-  slide.addTable(rows.map((r, i) => r.map(c => ({ text: String(c), options: { bold: i === 0, color: i === 0 ? C.white : C.ink, fill: { color: i === 0 ? C.deep : (i % 2 ? C.ice : C.white) } } }))),
-    { fontFace: B, fontSize: 12, border: { type: 'solid', pt: 0.5, color: C.line }, ...o });
-}
 
 // 1 ── Title ───────────────────────────────────────────────
 let s = pres.addSlide(); s.background = { color: C.deep };

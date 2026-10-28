@@ -1,10 +1,3 @@
-// Team shown on every deliverable cover. GROUP is the group name used on covers and headers.
-module.exports = {
-  GROUP: 'Kelompok 2',
-  MEMBERS: [
-    ['Michael Tandeas', '412024021'],
-    ['Yedija Teofilus', '412024011'],
-    ['Juanito Dante', '412024001'],
-    ['Kevin Stevanus', '412025010'],
-  ],
-};
+// Team shown on every deliverable. The data lives in team.json so the Python builders share it.
+const team = require('./team.json');
+module.exports = { GROUP: team.group, LEADER: team.leader, MEMBERS: team.members };
