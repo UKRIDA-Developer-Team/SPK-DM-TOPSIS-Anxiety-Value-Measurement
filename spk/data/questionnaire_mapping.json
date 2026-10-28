@@ -1,0 +1,48 @@
+{
+  "_doc": [
+    "Maps a Google Form export (CSV or Excel) to the student table. See docs/questionnaire-format.md.",
+    "Each item lists one or more 'find' rules, tried in order. A rule matches the columns whose header contains",
+    "'contains' (case-insensitive, extra spaces and dashes ignored). 'occurrence' picks the n-th matching column,",
+    "for questions whose header appears twice in the form. If a header changes, edit 'contains' here, not the code."
+  ],
+  "date_dayfirst": true,
+  "scales": {
+    "freq5": ["Tidak pernah", "Jarang", "Kadang-kadang", "Sering", "Sangat sering"],
+    "agree5": ["Sangat tidak setuju", "Tidak setuju", "Netral", "Setuju", "Sangat setuju"],
+    "psych5": ["Tidak pernah", "Pernah", "Kadang-kadang", "Sering", "Sangat sering"],
+    "jajan5": ["Tidak pernah", "Pernah", "Netral", "Sering", "Sangat sering"],
+    "late_night4": ["Tidak pernah", "1 kali", "2-3 kali", "4-5 kali"],
+    "insufficient4": ["Tidak pernah", "Jarang", "Kadang-kadang", "Sering"],
+    "late_tasks4": ["Tidak pernah", "1", "2-3", "4-5"]
+  },
+  "value_maps": {
+    "gender": {"Laki-laki (Male)": "Male", "Laki-laki": "Male", "Male": "Male",
+               "Perempuan (Female)": "Female", "Perempuan": "Female", "Female": "Female"},
+    "exercise_days": {"0 hari": 0, "1-2 hari": 1.5, "3-4 hari": 3.5, "5-6 hari": 5.5, "7 hari": 7}
+  },
+  "items": {
+    "timestamp":         {"kind": "datetime", "optional": true, "find": [{"contains": "timestamp"}, {"contains": "stempel waktu"}, {"contains": "cap waktu"}]},
+    "gender":            {"kind": "map", "map": "gender", "find": [{"contains": "jenis kelamin"}]},
+    "birth_date":        {"kind": "date", "find": [{"contains": "tanggal lahir"}]},
+    "study_hours":       {"kind": "hours", "range": [0, 14], "find": [{"contains": "jam belajar per hari", "occurrence": 1}]},
+    "late_night":        {"kind": "scale", "scale": "late_night4", "find": [{"contains": "belajar sampai larut malam"}, {"contains": "jam belajar per hari", "occurrence": 2}]},
+    "time_insufficient": {"kind": "scale", "scale": "insufficient4", "find": [{"contains": "waktu belajar anda tidak cukup"}, {"contains": "target pengumpulan tugas", "occurrence": 1}]},
+    "late_tasks":        {"kind": "scale", "scale": "late_tasks4", "find": [{"contains": "tugas yang terlambat"}, {"contains": "target pengumpulan tugas", "occurrence": 2}]},
+    "sleep_duration":    {"kind": "hours", "range": [3, 12], "find": [{"contains": "jam tidur setiap malam"}, {"contains": "durasi tidur malam"}]},
+    "report_grade":      {"kind": "number", "range": [0, 100], "find": [{"contains": "nilai rata-rata rapor"}]},
+    "many_tasks":        {"kind": "scale", "scale": "freq5", "find": [{"contains": "terlalu banyak tugas sekolah"}]},
+    "exam_stress":       {"kind": "scale", "scale": "freq5", "find": [{"contains": "tertekan karena ujian"}]},
+    "fear_parents":      {"kind": "scale", "scale": "freq5", "find": [{"contains": "takut mengecewakan orang tua"}]},
+    "family_demand":     {"kind": "scale", "scale": "freq5", "find": [{"contains": "menuntut saya untuk mendapatkan nilai"}]},
+    "exercise_days":     {"kind": "map", "map": "exercise_days", "find": [{"contains": "berapa hari anda melakukan aktivitas fisik"}]},
+    "pocket_money":      {"kind": "scale", "scale": "jajan5", "find": [{"contains": "uang saku yang cukup"}]},
+    "time_split":        {"kind": "scale", "scale": "agree5", "find": [{"contains": "kesulitan membagi waktu"}]},
+    "exhausted":         {"kind": "scale", "scale": "agree5", "find": [{"contains": "kelelahan karena banyaknya kegiatan"}]},
+    "lost_interest":     {"kind": "scale", "scale": "agree5", "find": [{"contains": "kehilangan minat dan motivasi"}]},
+    "p1_nervous":        {"kind": "scale", "scale": "psych5", "optional": true, "find": [{"contains": "gugup, cemas, atau gelisah"}]},
+    "p2_worry":          {"kind": "scale", "scale": "psych5", "optional": true, "find": [{"contains": "mengendalikan rasa khawatir"}, {"contains": "mengatasi rasa khawatir"}]},
+    "p3_focus":          {"kind": "scale", "scale": "psych5", "optional": true, "find": [{"contains": "anda berkonsentrasi ketika mengikuti pelajaran"}]},
+    "p4_distracted":     {"kind": "scale", "scale": "psych5", "optional": true, "find": [{"contains": "terganggu oleh masalah pribadi"}]},
+    "p5_hard_finish":    {"kind": "scale", "scale": "psych5", "optional": true, "find": [{"contains": "kesulitan menyelesaikan tugas karena sulit berkonsentrasi"}]}
+  }
+}

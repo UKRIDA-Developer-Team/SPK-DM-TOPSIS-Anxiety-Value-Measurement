@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cara perhitungan · Prioritas siswa</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    .doc { max-width: 820px; margin: 0 auto; padding: 28px 24px 48px; }
+    .doc h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+    .doc h2 { font-size: 16px; font-weight: 600; margin: 30px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .doc p, .doc li { color: var(--ink); max-width: 72ch; }
+    .doc .muted { color: var(--ink-2); }
+    .doc table { border-collapse: collapse; margin: 8px 0 4px; font-variant-numeric: tabular-nums; }
+    .doc th, .doc td { text-align: left; padding: 5px 12px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .doc th { font-weight: 500; color: var(--ink-2); }
+    .doc code { font-size: 13px; }
+    .doc .scroll { overflow-x: auto; }
+    .doc ol.f li { margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+<div class="doc">
+  <p><a href="/">← Kembali ke daftar</a></p>
+  <h1>Cara perhitungan</h1>
+  <p class="muted">Untuk yang ingin memeriksa bagaimana prioritas dan saran dihitung. Daftar siswa tidak memerlukan halaman ini.</p>
+
+  <h2>Ringkasnya</h2>
+  <ol>
+    <li><b>Perkiraan tingkat kecemasan.</b> Model Random Forest (data mining) memperkirakan skor kecemasan 0–10 dari 11 jawaban siswa.</li>
+    <li><b>Skor prioritas.</b> Metode TOPSIS menggabungkan perkiraan itu dengan tujuh faktor lain menjadi satu skor 0–100.</li>
+    <li><b>Tingkat prioritas.</b> Tinggi = {{ high }}% skor teratas di kelompok, Sedang = {{ mid }}% berikutnya, Rendah = sisanya (bisa diubah di Pengaturan).</li>
+    <li><b>Saran.</b> Prioritas tinggi disarankan konseling. Selain itu, faktor yang paling bermasalah menentukan saran (tidur, kegiatan fisik, atau waktu belajar).</li>
+    <li><b>Rujukan.</b> Jika perkiraan kecemasan ≥ {{ card.safety_threshold | num(2) }} (10% tertinggi di data pembanding), disarankan rujukan ke psikolog, apa pun prioritasnya.</li>
+  </ol>
+
+  <h2>Faktor yang dinilai</h2>
+  <p class="muted">"Makin tinggi" berarti nilai besar membuat siswa lebih perlu diperhatikan (benefit); "makin rendah" sebaliknya (cost).</p>
+  <div class="scroll"><table>
+    <tr><th>Kode</th><th>Faktor</th><th>Arah</th><th>Alasan</th></tr>
+    {% for c in criteria %}<tr><td>{{ c.code }}</td><td>{{ c.label }}</td><td>{{ 'makin tinggi' if c.kind == 'benefit' else 'makin rendah' }}</td><td>{{ c.reason }}</td></tr>{% endfor %}
+  </table></div>
+
+  <h2>Skor prioritas (TOPSIS)</h2>
+  <ol class="f">
+    <li>Matriks keputusan X: baris = siswa, kolom = 8 faktor.</li>
+    <li>Normalisasi vektor: r<sub>ij</sub> = x<sub>ij</sub> / √(Σ<sub>i</sub> x<sub>ij</sub>²).</li>
+    <li>Terbobot: v<sub>ij</sub> = w<sub>j</sub> · r<sub>ij</sub>, Σ w<sub>j</sub> = 1.</li>
+    <li>Solusi ideal: A⁺ = profil paling perlu perhatian (maks v untuk "makin tinggi", min v untuk "makin rendah"); A⁻ = kebalikannya. Diambil dari kelompok yang diurutkan.</li>
+    <li>Jarak: D⁺ = √Σ(v − A⁺)², D⁻ = √Σ(v − A⁻)².</li>
+    <li>Kedekatan C<sub>i</sub> = D⁻ / (D⁺ + D⁻); skor = 100 · C<sub>i</sub>; peringkat dari skor terbesar (nilai sama, peringkat sama).</li>
+  </ol>
+  <p class="muted">Satu siswa ("Cek satu siswa") dihitung dengan menambahkannya ke {{ "{:,}".format(reference.frame | length).replace(",", ".") }} siswa data pembanding,
+    lalu TOPSIS dihitung untuk semuanya. Kasus khusus: kolom bernilai 0 semua diabaikan; jika semua siswa identik, C<sub>i</sub> = 0,5.</p>
+
+  <p><b>Contoh hitung</b> (sama dengan uji otomatis <code>tests/test_topsis.py</code>): empat siswa, K1 jam tidur (makin rendah, w 0,5),
+    K2 kelelahan (makin tinggi, w 0,3), K3 tekanan keuangan (makin tinggi, w 0,2).</p>
+  <div class="scroll"><table>
+    <tr><th>Siswa</th>{% for k in hand_x.columns %}<th>{{ k }}</th>{% endfor %}<th>D⁺</th><th>D⁻</th><th>C<sub>i</sub></th><th>Peringkat</th></tr>
+    {% for i, r in hand_x.iterrows() %}<tr><td>{{ i }}</td>{% for v in r %}<td>{{ v }}</td>{% endfor %}
+      <td>{{ hand.d_best[i] | num(4) }}</td><td>{{ hand.d_worst[i] | num(4) }}</td><td>{{ hand.closeness[i] | num(4) }}</td><td>{{ hand.rank[i] }}</td></tr>{% endfor %}
+    <tr><td class="muted">√Σx²</td>{% for k in hand_x.columns %}<td class="muted">{{ hand.norms[k] | num(3) }}</td>{% endfor %}<td colspan="4"></td></tr>
+  </table></div>
+  <p class="muted">C unggul di dua kriteria tetapi paling rendah di K3, sehingga A (tidak pernah paling rendah) menjadi peringkat 1.</p>
+
+  <h2>Faktor utama di panel siswa</h2>
+  <p>Faktor diurutkan menurut bagiannya dalam jarak siswa dari profil paling aman: (v<sub>j</sub> − A⁻<sub>j</sub>)² / Σ<sub>k</sub>(v<sub>k</sub> − A⁻<sub>k</sub>)².
+    Tiga terbesar ditampilkan, bersama median kelompok sebagai pembanding.</p>
+
+  <h2>Saran tindakan</h2>
+  <ol>
+    <li><b>Konseling</b> jika termasuk prioritas tinggi (skor ≥ persentil {{ 100 - high }} kelompok).</li>
+    <li>Jika tidak, area yang terpenuhi: kegiatan fisik (hari olahraga &lt; Q1), waktu belajar (jam belajar &gt; Q3 atau nilai &lt; Q1),
+      pola tidur (jam tidur &lt; Q1). Jika lebih dari satu, dipilih yang paling parah: (Q1 − x)/(Q1 − min) atau (x − Q3)/(maks − Q3); yang lain ikut disarankan.</li>
+    <li><b>Cukup dipantau</b> jika tidak ada area yang terpenuhi.</li>
+    <li><b>Rujukan psikolog</b> jika perkiraan kecemasan ≥ {{ card.safety_threshold | num(2) }}, tanpa melihat skor prioritas.</li>
+  </ol>
+
+  <h2>Bobot</h2>
+  <div class="scroll"><table>
+    <tr><th>Profil</th>{% for c in criteria %}<th>{{ c.code }}</th>{% endfor %}</tr>
+    <tr><td>{{ profiles.equal }} (bawaan)</td>{% for c in criteria %}<td>{{ equal | num(3) }}</td>{% endfor %}</tr>
+    {% if expert_weights %}<tr><td>{{ profiles.expert }}</td>{% for c in criteria %}<td>{{ expert_weights[c.key] | num(3) }}</td>{% endfor %}</tr>{% endif %}
+    {% if data_weights %}<tr><td>{{ profiles.data }}</td>{% for c in criteria %}<td>{{ data_weights[c.key] | num(3) }}</td>{% endfor %}</tr>{% endif %}
+  </table></div>
+  <ul class="muted">
+    <li>Sama rata: sesuai notebook kelompok, karena belum ada penilaian pakar.</li>
+    <li>Penilaian pakar: rata-rata nilai 1–5 dari guru BK/psikolog per faktor, dibagi jumlahnya (<code>data/weights/expert_ratings.csv</code>){% if not expert_weights %}; belum tersedia{% endif %}.</li>
+    <li>Berdasarkan data: sebanding dengan |korelasi Spearman| tiap faktor dengan kecemasan terukur, dihitung pada separuh data uji.</li>
+    <li>Atur sendiri: angka bebas ≥ 0, dinormalkan agar berjumlah 1.</li>
+  </ul>
+
+  <h2>Model perkiraan kecemasan</h2>
+  <div class="scroll"><table>
+    <tr><th></th><th>Random Forest</th><th>Pembanding (selalu rata-rata)</th></tr>
+    <tr><td>MAE, data uji</td><td>{{ card.holdout.mae | num(3) }}</td><td>{{ card.baseline_holdout.mae | num(3) }}</td></tr>
+    <tr><td>RMSE, data uji</td><td>{{ card.holdout.rmse | num(3) }}</td><td>{{ card.baseline_holdout.rmse | num(3) }}</td></tr>
+    <tr><td>R², data uji</td><td>{{ card.holdout.r2 | num(3) }}</td><td>{{ card.baseline_holdout.r2 | num(3) }}</td></tr>
+    <tr><td>MAE validasi silang 5-fold</td><td>{{ card.cv_mae_mean | num(3) }} ± {{ card.cv_mae_std | num(3) }}</td><td></td></tr>
+  </table></div>
+  <p class="muted">Dilatih pada {{ card.n_train }} siswa, diuji pada {{ card.n_holdout }} siswa lain ({{ card.trained_on }}). {{ card.params.n_estimators }} pohon,
+    kedalaman maks. {{ card.params.max_depth }}. Pengaruh terbesar:
+    {% for name, v in importance[:4] %}{{ name | lower }} {{ v | num(2) }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+
+  <h2>Validasi</h2>
+  {% if val %}
+  <p>Diuji pada {{ val.n_test }} siswa yang tidak dipakai melatih model maupun menghitung bobot berdasarkan data.</p>
+  <div class="scroll"><table>
+    <tr><th>Bobot</th><th>Korelasi Spearman skor vs kecemasan terukur</th><th>Tertangkap di 20% teratas</th></tr>
+    {% for r in val.profiles.itertuples() %}<tr><td>{{ r.profile }}</td><td>{{ r.spearman | num(3) }}</td><td>{{ (100 * r.top20_hit) | num(1) }}%</td></tr>{% endfor %}
+  </table></div>
+  <p class="muted">"Tertangkap di 20% teratas" = bagian dari 20% siswa paling cemas (terukur) yang juga masuk 20% skor teratas.</p>
+  <div class="scroll"><table>
+    <tr><th>Faktor</th><th>Arah yang diasumsikan</th><th>Korelasi dengan kecemasan</th><th>Hasil</th></tr>
+    {% for r in val.direction.itertuples() %}<tr><td>{{ r.code }} {{ r.criterion }}</td><td>{{ r.expected }}</td><td>{{ r.rho | num(3) }}</td><td>{{ r.verdict }}</td></tr>{% endfor %}
+  </table></div>
+  <p class="muted">"Lemah" = |korelasi| &lt; 0,10. Nilai rapor tidak menunjukkan hubungan yang jelas di data ini; arahnya tetap dipakai karena saran waktu belajar memerlukannya.</p>
+  {% else %}
+  <p class="muted">Data pembanding tidak memiliki kecemasan terukur, sehingga validasi tidak dapat dihitung.</p>
+  {% endif %}
+
+  <h2>Data</h2>
+  <p class="muted">Data pembanding saat ini: {{ reference.name }} ({{ reference.description }}) Kelas contoh adalah 12 siswa dari data tersebut dan
+    bukan data siswa sungguhan. Format data kuesioner: <code>docs/questionnaire-format.md</code>.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prioritas penanganan siswa</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="bar">
+  <span class="app-name">Prioritas penanganan siswa</span>
+  <nav class="modes" role="tablist" aria-label="Jenis analisis">
+    <button type="button" role="tab" id="tab-kelas" data-mode="kelas" aria-selected="true" aria-controls="view-kelas">Analisis kelas</button>
+    <button type="button" role="tab" id="tab-satu" data-mode="satu" aria-selected="false" aria-controls="view-satu">Analisis satu siswa</button>
+  </nav>
+  <button id="btn-settings" class="btn" type="button">Pengaturan</button>
+</header>
+
+<main>
+  <div id="load-error" class="error-card" hidden>
+    <p><b>Tidak dapat terhubung ke server aplikasi.</b> Pastikan server sedang berjalan, lalu coba lagi.</p>
+    <button id="retry" class="btn" type="button">Coba lagi</button>
+  </div>
+
+  <!-- ===== Analisis kelas ===== -->
+  <section id="view-kelas" role="tabpanel" aria-labelledby="tab-kelas">
+    <p class="intro">Aplikasi ini membantu guru BK menentukan siswa mana yang perlu diperhatikan lebih dulu. Setiap
+      siswa dinilai dari jawaban kuesionernya (jam belajar, nilai, tidur, olahraga, tekanan keuangan dan keluarga,
+      kelelahan, serta perkiraan tingkat kecemasan), lalu diurutkan dari yang paling membutuhkan perhatian. Klik
+      seorang siswa untuk melihat alasan dan saran tindak lanjutnya. Hasilnya adalah alat bantu skrining, bukan diagnosis.</p>
+
+    <div class="databar">
+      <div class="databar-info">
+        <span class="label">Data kelas</span>
+        <b id="class-name">Memuat…</b>
+        <span id="class-n" class="muted"></span>
+        <span id="dummy-badge" class="tag" hidden title="Data contoh, bukan data siswa sungguhan">Data contoh</span>
+      </div>
+      <button id="btn-data" class="btn" type="button">Ganti data kelas</button>
+    </div>
+
+    <div class="toolbar">
+      <p id="summary" class="summary" aria-live="polite"></p>
+      <div class="toolbar-right">
+        <label class="search">
+          <span class="visually-hidden">Cari ID siswa</span>
+          <input id="q" type="search" placeholder="Cari ID siswa" autocomplete="off" spellcheck="false">
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+        <div id="filters" class="segmented" role="group" aria-label="Saring menurut prioritas"></div>
+        <label class="check"><input id="only-referral" type="checkbox"> Hanya rujukan</label>
+        <a id="export" class="btn" href="/ekspor.csv" download>Unduh perlu perhatian</a>
+      </div>
+    </div>
+    <p id="legend" class="legend"></p>
+    <p id="notice" class="notice" hidden></p>
+
+    <div class="table-wrap">
+      <table class="list" aria-describedby="summary">
+        <thead>
+          <tr>
+            <th class="c-rank" data-sort="rank" aria-sort="ascending"><button type="button">#</button></th>
+            <th class="c-id" data-sort="id"><button type="button">ID siswa</button></th>
+            <th class="c-level" data-sort="level"><button type="button">Prioritas</button></th>
+            <th class="c-score" data-sort="score"><button type="button">Skor</button></th>
+            <th class="c-factor" data-sort="factor"><button type="button">Faktor utama</button></th>
+            <th class="c-action" data-sort="action"><button type="button">Saran</button></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="empty" class="empty" hidden>Tidak ada siswa yang cocok dengan pencarian atau filter ini.</p>
+    <button id="more" class="btn more" type="button" hidden></button>
+  </section>
+
+  <!-- ===== Analisis satu siswa ===== -->
+  <section id="view-satu" role="tabpanel" aria-labelledby="tab-satu" hidden>
+    <p class="intro">Isi data seorang siswa untuk melihat seberapa perlu ia diperhatikan. Siswa ini dibandingkan
+      dengan <span id="ref-n">data pembanding</span>, lalu ditampilkan tingkat prioritasnya, faktor yang paling
+      berpengaruh, dan saran tindak lanjut. Isian awal adalah nilai tengah data pembanding; ubah sesuai jawaban siswa.</p>
+    <div class="split">
+      <form id="satu-form" class="panel" novalidate></form>
+      <div id="satu-result" class="panel result">
+        <p class="placeholder">Hasil akan muncul di sini setelah menekan <b>Hitung prioritas</b>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">Hasil skrining untuk membantu menentukan urutan pendampingan, bukan diagnosis. Keputusan akhir tetap pada guru BK.</footer>
+
+<div id="scrim" class="scrim" hidden></div>
+<aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+  <div class="drawer-head">
+    <h2 id="drawer-title"></h2>
+    <div class="drawer-nav">
+      <button id="prev" class="icon-btn" type="button" aria-label="Siswa sebelumnya" title="Sebelumnya (↑)">‹</button>
+      <button id="next" class="icon-btn" type="button" aria-label="Siswa berikutnya" title="Berikutnya (↓)">›</button>
+      <button id="close" class="icon-btn" type="button" aria-label="Tutup" title="Tutup (Esc)">×</button>
+    </div>
+  </div>
+  <div id="drawer-body" class="drawer-body"></div>
+</aside>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

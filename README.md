@@ -1,27 +1,106 @@
-# SPK TOPSIS Kecemasan Siswa
+# Prioritas Penanganan Kecemasan Siswa
 
-Final project for Data Mining and Decision Support Systems. A Random Forest predicts a student's anxiety score from 11 lifestyle and academic factors. TOPSIS then ranks students by how close they are to the most urgent profile (preference value Ci) and labels one of five interventions (Konseling, Olahraga, Belajar, Tidur, Chill/Healing), with the calculation steps, explanations, sensitivity analysis, and a safety rule. The model is pretrained on a Kaggle sample. It can be retrained on the team's confidential Google Form answers.
+A screening tool for school counsellors (guru BK). It ranks a class by who needs attention first and suggests what to
+do for each student. A Random Forest estimates each student's anxiety level from questionnaire answers, TOPSIS turns
+that and seven other factors into a priority, and simple rules turn the priority into suggested actions.
+
+It supports a screening decision; it is not a diagnosis. The full explanation of how it works is in
+[docs/APP-EXPLAINED.md](docs/APP-EXPLAINED.md).
+
+> The app currently runs on **synthetic data** (Kaggle *Student Mental Health and Burnout*, 20,000 rows) and a
+> 12-student **dummy** class drawn from it. Real questionnaire data plugs in without code changes; see below.
+
+## Setup
+
+Requires Python 3.12.
+
+```bash
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+The trained model (`models/`) and the data (`data/`) are in the repository, so nothing else is needed to run.
+
+## Run
+
+```bash
+.venv/bin/python -m uvicorn web.app:app --port 8000
+```
+
+Open http://localhost:8000.
+
+- **Analisis kelas** opens on the example class, with a short introduction and a data bar (*Ganti data kelas* loads
+  or uploads another class). The list shows rank, priority level (Tinggi / Sedang / Rendah), score 0–100, main
+  factor and suggested action.
+  - Search by ID (press `/`), filter by priority or referrals only, and sort by any column.
+  - One click downloads the students needing attention as CSV.
+- **Click a student** to open a side panel with the priority, the three main factors in plain words, the suggested
+  actions, a breakdown of all eight factors (C1–C8: value, class median, position in the class) and a comparison
+  with the class. Use ↑/↓ to move between students and Esc to close; the list keeps its
+  filters.
+- **Analisis satu siswa** scores a single student against the reference data: the form sits next to the result.
+- **Pengaturan** (all optional) holds:
+  - the data source: load or upload a class as CSV/Excel, either a student table or a raw Google Form export;
+  - the priority cut-offs;
+  - the weights;
+  - whether to show the score;
+  - a link to *Cara perhitungan*, the only page that shows the method, formulas and validation.
+
+## Test
+
+```bash
+.venv/bin/python -m pytest
+```
+
+There are 58 tests:
+- TOPSIS against a hand calculation ([docs/hand-calculation.md](docs/hand-calculation.md)), plus its edge cases;
+- weights;
+- the rules and the plain-language layer;
+- data loading and questionnaire conversion;
+- the full pipeline;
+- the web API.
+
+## Switching to real data
+
+Every data source goes through one interface (`spk/data/repository.py`), so TOPSIS and the rules never change.
+
+**A single class:** upload the file in *Pengaturan*. A student table and a Google Form export are both accepted.
+
+**Real data as the reference** (trains the model and is the comparison group for *Analisis satu siswa*):
+
+```bash
+mkdir -p data/questionnaire/private                     # git-ignored
+cp ~/Downloads/export.csv data/questionnaire/private/
+export SPK_REFERENCE_KIND=questionnaire                 # or: table, for a file already in the student-table format
+export SPK_REFERENCE_PATH=data/questionnaire/private/export.csv
+.venv/bin/python scripts/train_model.py                 # retrain on the real answers
+.venv/bin/python -m uvicorn web.app:app --port 8000
+```
+
+**Expert weights:** save BK teachers' or a psychologist's 1–5 ratings as `data/weights/expert_ratings.csv`, using
+[the template](data/weights/expert_ratings_TEMPLATE.csv). The "Penilaian pakar" weights then appear in *Pengaturan*.
+
+Column formats, answer scales and how each answer becomes a number are in
+[docs/questionnaire-format.md](docs/questionnaire-format.md).
+
+## Project layout
 
 | Path | Contents |
 |---|---|
-| `app/` | Streamlit app (bilingual ID/EN), training and retraining scripts, tests. See [app/README.md](app/README.md) |
-| `code/` | The team's Colab notebooks, weeks 5–8 (`EskulSPK2026_Week8_TOPSIS_fix.ipynb` is the final one) |
-| `PPT-Doc_CRISP-DM/` | CRISP-DM phase documents (phases 1-6) matching the built system |
-| `deliverables/laporan-dm/` | Laporan Teknis Data Mining (.docx) |
-| `deliverables/ppt/` | Final presentation (.pptx, about 15 minutes, speaker notes included) and the Fase 4 timeline deck |
-| `deliverables/uts/` | UTS: laporan (.docx), TOPSIS spreadsheet with traceable formulas (.xlsx), README, and their sources |
-| `deliverables/pkm/` | PKM-KC proposal (.docx) |
-| `deliverables/build/` | Scripts that rebuild the documents (after `npm install`): `node build_laporan.js`, `node build_ppt.js`, `node build_fase4.js`, `node build_pkm.js`, `node build_uts.js`; the UTS data, spreadsheet and figures come from `uts_data.py`, `build_uts_xlsx.py` and `uts_figures.py` (run from `app/` with `.venv/bin/python`) |
-
-Quick start: `cd app && pip install -r requirements.txt && streamlit run streamlit_app.py`.
-
-The data pipeline, Random Forest, and app structure are adapted from Kelompok 1's SMART project on the same topic ([SIMBULL-SMART](https://github.com/UKRIDA-Developer-Team/SIMBULL-SMART), commit `a0f3ce7`). The decision method, weights, labelling rule, sensitivity analysis, and documents follow this team's TOPSIS notebooks.
+| `spk/` | Core logic, no web code. `criteria.py` defines the factors; `topsis.py` is the method; `weights.py`; `recommend.py` holds the rules and referral; `explain.py` the plain-language layer; `pipeline.py`; `sensitivity.py`; `validation.py`; `model.py` the Random Forest; `data/` the repository, schema and questionnaire converter |
+| `web/` | Starlette app: `app.py` (JSON API + method page), `state.py`, `static/` (the single page: `index.html`, `app.js`, `style.css`), `templates/method.html` |
+| `scripts/` | `train_model.py`, `make_demo_class.py` |
+| `data/` | `synthetic/` (20,000 synthetic students), `demo/` (dummy class), `questionnaire/` (synthetic sample export; `private/` for real data), `weights/` (expert-ratings template) |
+| `models/` | Trained Random Forest + model card (metrics, held-out IDs, referral threshold) |
+| `tests/` | pytest suite |
+| `docs/` | How the app works, data formats, hand calculation |
+| `code/` | The team's Colab notebooks, weeks 5–8 |
+| `PPT-Doc_CRISP-DM/`, `deliverables/` | Coursework documents. The UTS build scripts target the previous app version (tag `backup/pre-rebuild`) |
 
 ## Team
 
-| Name | NIM |
-|---|---|
-| Michael Tandeas | 412024021 |
-| Yedija Teofilus | 412024011 |
-| Juanito Dante | 412024001 |
-| Kevin Stevanus | 412025010 |
+Kelompok 2: Michael Tandeas (412024021), Yedija Teofilus (412024011), Juanito Dante (412024001),
+Kevin Stevanus (412025010).
+
+The topic, dataset and questionnaire are shared with Kelompok 1's SMART project. The questionnaire-to-feature formulas
+originate there; they were checked and reimplemented here. The decision method and this application are Kelompok 2's.

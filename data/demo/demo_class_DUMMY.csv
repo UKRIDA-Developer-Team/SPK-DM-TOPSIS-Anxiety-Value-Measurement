@@ -1,0 +1,13 @@
+student_id,age,gender,study_hours_per_day,exam_pressure,academic_performance,stress_level,sleep_hours,physical_activity,financial_stress,family_expectation,burnout_score,anxiety_score,source
+DUMMY-01,17,Male,4.42633,5.14016,69.2375,1.09492,6.91668,6.25825,0,5.2395,0.0340436,1.14747,"DUMMY (sampel data sintetis, seed 1)"
+DUMMY-02,17,Female,4.65949,6.74927,68.5326,5.91622,9.83395,3.83836,5.64089,6.906,2.12772,3.62762,"DUMMY (sampel data sintetis, seed 1)"
+DUMMY-03,17,Male,8.02647,8.15858,77.8379,4.49815,5.89762,4.1155,7.2257,4.18173,0.782557,2.22699,"DUMMY (sampel data sintetis, seed 1)"
+DUMMY-04,17,Other,6.55318,6.76608,72.7273,8.46265,3.67012,3.92469,9.5932,6.84278,6.14347,4.6157,"DUMMY (sampel data sintetis, seed 1)"
+DUMMY-05,19,Female,5.33575,5.91588,71.1925,0,6.94582,4.90124,2.16058,6.54421,0,1.06502,"DUMMY (sampel data sintetis, seed 1)"
+DUMMY-06,17,Female,0.798508,2.08824,66.8415,2.24697,6.34747,2.77277,6.31804,7.51637,0,2.31015,"DUMMY (sampel data sintetis, seed 1)"
+DUMMY-07,17,Female,4.04554,4.89467,78.7259,3.18429,6.40358,3.12052,3.64864,3.53621,1.45609,3.80069,"DUMMY (sampel data sintetis, seed 1)"
+DUMMY-08,19,Female,6.575,7.81065,76.31,6.09976,3.7104,5.38996,6.76863,7.49128,4.72539,3.78101,"DUMMY (sampel data sintetis, seed 1)"
+DUMMY-09,18,Female,5.87428,5.56877,77.7457,4.43612,5.07715,2.92163,4.3901,5.74109,3.93886,5.83416,"DUMMY (sampel data sintetis, seed 1)"
+DUMMY-10,17,Male,5.54152,7.50665,71.8909,4.83786,5.64053,3.92084,0.700099,5.91589,3.60348,4.14661,"DUMMY (sampel data sintetis, seed 1)"
+DUMMY-11,19,Female,5.8288,6.87395,77.1451,4.37897,6.11126,3.76951,5.05143,5.4854,3.6929,3.95634,"DUMMY (sampel data sintetis, seed 1)"
+DUMMY-12,17,Male,3.27111,5.3336,68.4885,3.67074,5.48837,2.20486,5.33058,6.50799,0.438081,1.61298,"DUMMY (sampel data sintetis, seed 1)"
