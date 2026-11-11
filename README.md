@@ -52,13 +52,13 @@ Open http://localhost:8000.
 .venv/bin/python -m pytest
 ```
 
-There are 58 tests:
+There are 63 tests:
 - TOPSIS against a hand calculation ([docs/hand-calculation.md](docs/hand-calculation.md)), plus its edge cases;
 - weights;
 - the rules and the plain-language layer;
-- data loading and questionnaire conversion;
-- the full pipeline;
-- the web API.
+- data loading, questionnaire conversion, and reliability/straight-lining checks;
+- the full pipeline, sensitivity/stability, fairness, and retraining strategies;
+- the web API and method page.
 
 ## Switching to real data
 
@@ -73,7 +73,9 @@ mkdir -p data/questionnaire/private                     # git-ignored
 cp ~/Downloads/export.csv data/questionnaire/private/
 export SPK_REFERENCE_KIND=questionnaire                 # or: table, for a file already in the student-table format
 export SPK_REFERENCE_PATH=data/questionnaire/private/export.csv
-.venv/bin/python scripts/train_model.py                 # retrain on the real answers
+.venv/bin/python scripts/inspect_questionnaire.py "$SPK_REFERENCE_PATH"
+.venv/bin/python scripts/train_model.py --stage real   # compare 7 transfer strategies & retrain
+.venv/bin/python scripts/evaluate_model.py "$SPK_REFERENCE_PATH"
 .venv/bin/python -m uvicorn web.app:app --port 8000
 ```
 
@@ -87,11 +89,11 @@ Column formats, answer scales and how each answer becomes a number are in
 
 | Path | Contents |
 |---|---|
-| `spk/` | Core logic, no web code. `criteria.py` defines the factors; `topsis.py` is the method; `weights.py`; `recommend.py` holds the rules and referral; `explain.py` the plain-language layer; `pipeline.py`; `sensitivity.py`; `validation.py`; `model.py` the Random Forest; `data/` the repository, schema and questionnaire converter |
+| `spk/` | Core logic, no web code. `criteria.py` defines the factors; `topsis.py` is the method; `weights.py`; `recommend.py` holds the rules and referral; `explain.py` the plain-language layer; `pipeline.py`; `sensitivity.py`; `validation.py` (including gender fairness & batch evaluation); `model.py` the Random Forest & algorithm comparison; `retrain.py` 7-strategy real-data transfer; `data/` the repository, schema and questionnaire converter (with Cronbach's alpha & straight-lining diagnostics) |
 | `web/` | Starlette app: `app.py` (JSON API + method page), `state.py`, `static/` (the single page: `index.html`, `app.js`, `style.css`), `templates/method.html` |
-| `scripts/` | `train_model.py`, `make_demo_class.py` |
+| `scripts/` | `train_model.py` (`--stage synthetic \| compare \| real`), `inspect_questionnaire.py`, `evaluate_model.py`, `make_demo_class.py` |
 | `data/` | `synthetic/` (20,000 synthetic students), `demo/` (dummy class), `questionnaire/` (synthetic sample export; `private/` for real data), `weights/` (expert-ratings template) |
-| `models/` | Trained Random Forest + model card (metrics, held-out IDs, referral threshold) |
+| `models/` | Trained Random Forest + `model_card.json` + `model_comparison.json` |
 | `tests/` | pytest suite |
 | `docs/` | How the app works, data formats, hand calculation |
 | `code/` | The team's Colab notebooks, weeks 5–8 |

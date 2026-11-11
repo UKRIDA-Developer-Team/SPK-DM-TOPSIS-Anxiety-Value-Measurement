@@ -9,80 +9,87 @@
 
 | Aktivitas CRISP-DM | Wujud pada proyek |
 |---|---|
-| *Plan deployment* | Aplikasi web **Streamlit** bilingual (ID/EN), di-*hosting* gratis di **Streamlit Community Cloud** dari repositori GitHub |
-| *Plan monitoring & maintenance* | Pipeline pelatihan ulang dengan data kuesioner baru; evaluasi pada data baru |
-| *Produce final report* | Laporan teknis ini, panduan pengguna, presentasi |
+| *Plan deployment* | Aplikasi web **Starlette + Uvicorn** (`web/app.py`) dengan antarmuka HTML/CSS/JS murni berbahasa Indonesia yang ramah guru BK |
+| *Plan monitoring & maintenance* | Pemeriksa kualitas kuesioner (`inspect_questionnaire.py`), evaluator data baru (`evaluate_model.py`), dan pelatihan ulang 7 strategi (`train_model.py --stage real`) |
+| *Produce final report* | Dokumentasi arsitektur (`docs/APP-EXPLAINED.md`), hitungan tangan (`docs/hand-calculation.md`), laporan teknis DM, dan presentasi |
 | *Review project* | Bagian 7 |
 
-**Mengapa Streamlit:** antarmuka multi-halaman bawaan, komponen grafik dan tabel yang lengkap, *caching* model, dan *hosting* gratis yang langsung terhubung ke GitHub, sesuai rekomendasi rubrik proyek.
+**Mengapa Starlette + API JSON:** alur kerja guru BK berpusat pada daftar prioritas ("siapa dulu, lakukan apa") dalam satu layar tanpa ganti tab dan tanpa istilah teknis TOPSIS di layar utama. Seluruh perhitungan tetap murni di `spk/` dan terpisah dari lapisan web.
 
 ## 2. Arsitektur
 
 ```
- Pelatihan offline (laptop / Colab)                    Streamlit Community Cloud
- ─────────────────────────────────                     ─────────────────────────────────────────────
- Kaggle 1M ─► 20k sampel ─┐                             streamlit_app.py (navigasi, bahasa, profil bobot)
-                          ├─► scripts/train.py ─► models/   │
- Google Form (rahasia) ───┘   kaggle | real |     *.joblib  ├─ Beranda
-                              compare              + meta   ├─ Rekomendasi ─► spk/gform.py  (jawaban → fitur)
-                                                  (agregat) │                 spk/model.py  (prediksi RF)
-                                                            │                 spk/topsis.py (TOPSIS, label, sensitivitas)
-                                                            │                 spk/recommend.py, explain.py
-                                                            ├─ Analisis    ─► spk/plots.py
-                                                            └─ Tentang
+ Pelatihan offline (scripts/)                 Aplikasi web Starlette (web/app.py)
+ ─────────────────────────────────            ───────────────────────────────────────────────
+ data/synthetic/students_synthetic.csv ──┐    GET /                   Daftar prioritas kelas & panel detail
+                                         ├──► GET /cara-perhitungan   Rumus, perbandingan model, validasi, keadilan
+ data/questionnaire/private/*.csv ───────┘    GET /api/kelas          Peringkat, ringkasan, evaluasi batch berlabel
+        │                                     GET /api/siswa/{id}     Faktor utama, saran, rincian C1-C8, sensitivitas
+        ▼                                     POST /api/cek           Analisis satu siswa terhadap 20.000 referensi
+ models/rf_anxiety.joblib                     POST /api/unggah        Unggah CSV/XLSX (tabel atau ekspor Google Form)
+ models/model_card.json                       GET /ekspor.csv         Unduh daftar siswa prioritas tinggi & rujukan
+ models/model_comparison.json
 ```
 
-Prinsipnya: **aplikasi tidak pernah melatih model**. Pelatihan berjalan *offline*. Aplikasi hanya memuat model `.joblib` beserta metadata (fitur, pemetaan gender, populasi referensi TOPSIS, median imputasi, kuantil referensi) lalu melakukan inferensi. *Preprocessing* saat inferensi memakai kode dan nilai yang sama persis dengan saat pelatihan: `gform.derive`, `GENDER_MAP`, `topsis_reference`, dan `impute_medians`.
+Prinsip utama: **aplikasi web tidak pernah melatih model maupun menyimpan unggahan ke disk**. Unggahan kelas diproses di memori (`MAX_UPLOADS = 10`) dan hanya menggunakan ID anonim.
 
 ## 3. Struktur Kode
 
-| Berkas | Tanggung jawab |
+| Berkas / Folder | Tanggung jawab |
 |---|---|
-| `app/streamlit_app.py` | titik masuk, `st.navigation`, sidebar (bahasa, profil bobot, info model, penafian) |
-| `app/app_pages/home.py` | masalah, pengguna, alur kerja, tombol mulai |
-| `app/app_pages/recommendation.py` | input satu siswa (kuesioner/lanjutan), hasil + alasan + sensitivitas; unggah banyak siswa + evaluasi data baru |
-| `app/app_pages/analysis.py` | data, model, TOPSIS, sensitivitas, keadilan |
-| `app/app_pages/about.py` | metode, arsitektur, keterbatasan, etika |
-| `app/spk/*.py` | logika murni tanpa Streamlit, diuji dengan `pytest` |
-| `app/scripts/*.py` | pelatihan, inspeksi kuesioner, evaluasi, data sintetis |
-| `app/tests/` | 47 uji otomatis: *parsing* kuesioner, kesamaan dengan notebook TOPSIS, contoh hitung tangan, pelatihan ulang, setiap halaman di kedua bahasa |
+| `spk/criteria.py` | definisi 11 fitur dan 8 kriteria (`C1`–`C8`) |
+| `spk/data/` | `schema.py` (validasi & buang baris tak valid), `questionnaire.py` + `questionnaire_mapping.json` (konversi Google Form, Cronbach's alpha, *straight-lining*), `repository.py` (antarmuka sumber data) |
+| `spk/model.py` | Random Forest (`train`, `predict`, `save`, `load`, `compare_algorithms`) |
+| `spk/retrain.py` | perbandingan 7 strategi transfer (`S0`–`S4`) untuk pelatihan ulang pada data riil |
+| `spk/topsis.py` | komputasi TOPSIS murni dan rincian langkah per kriteria |
+| `spk/weights.py` | sumber bobot (`equal`, `expert_ratings`, `data_driven`, `custom`) |
+| `spk/recommend.py` | aturan area dominan (Olahraga/Belajar/Tidur), Konseling 20%, dan rujukan P90 |
+| `spk/sensitivity.py` | uji sensitivitas per siswa/kelompok ±10%/±20% dan stabilitas acak 100× |
+| `spk/validation.py` | keselarasan peringkat (Spearman ρ, *top-20% hit*), cek arah kriteria, evaluasi batch, keadilan gender |
+| `spk/explain.py` | lapisan bahasa polos: tingkat prioritas, skor 0–100, faktor utama, saran tindakan |
+| `web/state.py`, `web/app.py` | cache peringkat, API JSON, dan halaman `/cara-perhitungan` |
+| `web/static/`, `web/templates/` | `index.html`, `app.js`, `style.css`, `method.html` |
+| `scripts/` | `train_model.py`, `inspect_questionnaire.py`, `evaluate_model.py`, `make_demo_class.py` |
+| `tests/` | rangkaian uji otomatis `pytest` (validasi data, hitungan tangan TOPSIS, sensitivitas, retrain, dan ASGI web API) |
 
 ## 4. Fitur Aplikasi
 
-| Halaman | Fitur | Kaitan rubrik |
+| Bagian | Fitur | Kaitan rubrik |
 |---|---|---|
-| Beranda | rumusan masalah, pengguna, alur, metrik model | *Problem formulation* |
-| Rekomendasi — satu siswa | mode kuesioner (pertanyaan Google Form) atau 11 nilai fitur; prediksi + persentil; nilai preferensi Ci; label + jejak aturan label; area lain yang perlu perhatian; grafik posisi antara A− dan A+; langkah perhitungan TOPSIS; kalimat alasan; uji sensitivitas per siswa; aturan pengaman | *Implementation*, *Explainability* |
-| Rekomendasi — banyak siswa | unggah ekspor Google Form (.csv/.xlsx) atau CSV 11 kolom; kolom pribadi dibuang otomatis; peringkat Ci + label; pilihan populasi referensi atau batch sendiri (seperti notebook); unduh hasil; evaluasi MAE/RMSE/R² bila jawaban Psikologis tersedia | *Implementation*, *Evaluation* |
-| Analisis | statistik data Kaggle dan agregat data riil; metrik, aktual vs prediksi, galat, *feature importance*, perbandingan algoritma dan strategi; tabel A+/A−; grafik TOPSIS dari notebook (sebaran Ci, korelasi, 10 teratas/terbawah, radar, sebaran label); stabilitas ±10%/±20%; peta sensitivitas; perbandingan profil; keadilan per gender | *Evaluation & Sensitivity*, *Data & Criteria* |
-| Tentang | data, *preprocessing*, pemetaan kuesioner, RF, TOPSIS, keterbatasan, etika | *Algorithm*, *Architecture*, *Ethics* |
-| Sidebar | ID/EN, profil bobot A/B/C (sama rata, domain, entropi; hasil langsung berubah), versi model | *Sensitivity* |
+| **Analisis kelas** (`/`) | daftar peringkat prioritas, pencarian ID (`/`), filter Tinggi/Sedang/Rendah/Hanya rujukan, urutkan kolom, unduh CSV siswa perlu perhatian, evaluasi otomatis bila unggahan memiliki skor terukur | *Implementation*, *Evaluation* |
+| **Panel detail siswa** (*drawer*) | prioritas & skor 0–100, hingga 3 faktor utama dengan median kelas, saran tindakan berurutan (rujukan di atas), rincian C1–C8 + posisi persentil, grafik sebaran kelas, serta stabilitas saran ±10%/±20% | *Explainability*, *Sensitivity* |
+| **Analisis satu siswa** | isian 11 fitur dengan nilai tengah referensi + contoh Risiko tinggi/rendah; menilai siswa terhadap 20.000 populasi referensi | *Implementation* |
+| **Pengaturan** | pilih sumber data, unggah CSV/XLSX (tabel atau Google Form), ubah batas Tinggi/Sedang, pilih profil bobot (*Sama rata*, *Penilaian pakar*, *Berdasarkan data*, *Atur sendiri*), tampilkan/sembunyikan skor | *Sensitivity* |
+| **Cara perhitungan** (`/cara-perhitungan`) | satu-satunya halaman beristilah teknis: rumus TOPSIS & contoh hitung tangan, aturan saran, bobot, akurasi RF, perbandingan 5 algoritma, validasi peringkat & arah kriteria, stabilitas bobot, serta pemeriksaan keadilan per gender | *Algorithm*, *Evaluation*, *Fairness* |
 
-## 5. Langkah Deployment
+## 5. Cara Menjalankan & Memperbarui
 
-1. Pastikan `app/models/` berisi model aktif dan metadata. Setelah data riil dijalankan, tambahkan `rf_real_model.joblib`, metadatanya, dan `real_summary.json`. Data mentah **tidak** ikut di-*commit*.
-2. *Push* ke GitHub (repositori privat tim ⟦ISI: nama repositori⟧, cabang `main`).
-3. Di share.streamlit.io, pilih *Create app* → repositori → cabang `main` → berkas `app/streamlit_app.py` → Python 3.12. Beri Streamlit akses ke repositori privat.
-4. Uji URL publik: setiap halaman dalam ID dan EN, satu penilaian siswa, dan unggah `data/sample_gform.csv`.
+```bash
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pytest                          # verifikasi seluruh pengujian
+.venv/bin/python -m uvicorn web.app:app --port 8000 # buka http://localhost:8000
+```
 
-Versi pustaka dipatok di `app/requirements.txt` (scikit-learn 1.9.1 sama dengan versi pembuat model) agar berkas `.joblib` dapat dimuat di server.
+Bila ekspor Google Form riil telah tersedia di `data/questionnaire/private/export.csv`:
 
-⟦ISI: URL aplikasi setelah deploy⟧
+```bash
+.venv/bin/python scripts/inspect_questionnaire.py data/questionnaire/private/export.csv
+SPK_REFERENCE_KIND=questionnaire SPK_REFERENCE_PATH=data/questionnaire/private/export.csv .venv/bin/python scripts/train_model.py --stage real
+```
 
 ## 6. Pemantauan, Pemeliharaan, Privasi
 
 | Aspek | Mekanisme |
 |---|---|
-| Kinerja pada data baru | unggah ekspor baru di tab "Banyak siswa" atau jalankan `scripts/evaluate.py`; bandingkan model aktif dengan model Kaggle |
-| Pelatihan ulang | jalankan `scripts/train.py --stage real` saat respons bertambah; strategi terbaik dipilih ulang otomatis |
-| Versi model | metadata mencatat sumber data, strategi, jumlah baris, dan waktu pelatihan; ditampilkan di sidebar |
-| Privasi | tidak ada penyimpanan data di aplikasi; unggahan diproses di memori; kolom pribadi dibuang; unduhan tanpa identitas; repositori privat; sel agregat < 5 orang disembunyikan; laporan berisi contoh jawaban disimpan di folder yang di-*gitignore* |
-| Keamanan penggunaan | penafian "bukan diagnosis" di setiap halaman; aturan pengaman rujukan untuk 10% prediksi tertinggi |
+| Kinerja pada data baru | Unggah ekspor berlabel di antarmuka untuk melihat evaluasi batch, atau jalankan `scripts/evaluate_model.py` |
+| Pelatihan ulang | Jalankan `scripts/train_model.py --stage real`; strategi dengan MAE CV terendah (`S0`–`S3`) dipilih otomatis |
+| Versi model | `models/model_card.json` mencatat sumber latih, tanggal, versi `scikit-learn` (wajib cocok saat muat), parameter, dan `holdout_ids` |
+| Privasi | Unggahan hanya di memori server (`MAX_UPLOADS = 10`, maks 5 MB); kolom pribadi tidak pernah keluar dari `questionnaire.py`; kelompok gender `< 5` orang disembunyikan |
+| Keamanan penggunaan | Penafian "alat bantu skrining, bukan diagnosis" di halaman utama & footer; rujukan profesional otomatis untuk prediksi ≥ 4,53 (10% teratas) |
 
 ## 7. Peninjauan Proyek
 
-**Yang berhasil:** integrasi RF → TOPSIS berjalan dari satu siswa hingga 10.000 siswa, dengan hasil identik dengan notebook Minggu 8. Setiap label dapat ditelusuri ke langkah perhitungan TOPSIS dan aturan label. Pipeline data riil siap pakai begitu ekspor tersedia.
+**Yang berhasil:** pemisahan tegas antara antarmuka konselor bebas jargon (`/`) dan dokumentasi teknis lengkap (`/cara-perhitungan`), perhitungan TOPSIS eksak terhadap contoh hitung tangan, evaluasi terpisah pada 4.000 data *holdout*, serta kesiapan *pipeline* konversi kuesioner dan pelatihan ulang untuk data riil.
 
-**Yang ditambahkan selama deployment:** populasi referensi agar satu siswa dapat dinilai; langkah 13 notebook (analisis sensitivitas bobot); profil bobot domain dan entropi; aturan pengaman.
-
-**Pengembangan lanjutan:** validasi aturan label dan bobot oleh pakar BK (mis. dengan AHP); segmentasi siswa (*clustering*); pengumpulan data berkala (longitudinal).
+**Pengembangan lanjutan:** pengumpulan data kuesioner riil SMA untuk pelatihan ulang model, pengisian `data/weights/expert_ratings.csv` dari guru BK/psikolog, serta formulir evaluasi kegunaan antarmuka oleh calon pengguna.

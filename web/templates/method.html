@@ -102,6 +102,28 @@
     kedalaman maks. {{ card.params.max_depth }}. Pengaruh terbesar:
     {% for name, v in importance[:4] %}{{ name | lower }} {{ v | num(2) }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
 
+  {% if comparison %}
+  <h3>Perbandingan algoritma</h3>
+  <p class="muted">Validasi silang 5-fold pada {{ card.n_train }} data latih dan uji pada {{ card.n_holdout }} data holdout yang sama.</p>
+  <div class="scroll"><table>
+    <tr><th>Algoritma</th><th>MAE CV</th><th>RMSE CV</th><th>R² CV</th><th>MAE uji</th><th>R² uji</th></tr>
+    {% for row in comparison %}<tr>
+      <td>{{ row.label }}</td>
+      <td>{{ row.cv_mae | num(4) }} ± {{ row.cv_mae_std | num(4) }}</td>
+      <td>{{ row.cv_rmse | num(4) }}</td>
+      <td>{{ row.cv_r2 | num(4) }}</td>
+      <td>{{ row.holdout_mae | num(4) }}</td>
+      <td>{{ row.holdout_r2 | num(4) }}</td>
+    </tr>{% endfor %}
+  </table></div>
+  {% endif %}
+
+  <h3>Pengaruh fitur model (Gini importance)</h3>
+  <div class="scroll"><table>
+    <tr><th>Fitur</th><th>Bobot pengaruh</th></tr>
+    {% for name, v in importance %}<tr><td>{{ name }}</td><td>{{ v | num(4) }}</td></tr>{% endfor %}
+  </table></div>
+
   <h2>Validasi</h2>
   {% if val %}
   <p>Diuji pada {{ val.n_test }} siswa yang tidak dipakai melatih model maupun menghitung bobot berdasarkan data.</p>
@@ -117,6 +139,62 @@
   <p class="muted">"Lemah" = |korelasi| &lt; 0,10. Nilai rapor tidak menunjukkan hubungan yang jelas di data ini; arahnya tetap dipakai karena saran waktu belajar memerlukannya.</p>
   {% else %}
   <p class="muted">Data pembanding tidak memiliki kecemasan terukur, sehingga validasi tidak dapat dihitung.</p>
+  {% endif %}
+
+  {% if sens %}
+  <h2>Sensitivitas &amp; stabilitas bobot</h2>
+  <p class="muted">Uji ketahanan peringkat dan saran pada {{ "{:,}".format(reference.frame | length).replace(",", ".") }} siswa data pembanding (bobot sama rata).</p>
+  <div class="scroll"><table>
+    <tr><th>Gangguan acak (100×)</th><th>Label tetap</th><th>Label min.</th><th>Konseling tetap</th><th>Korelasi peringkat ρ</th></tr>
+    {% for s in sens.stability %}<tr>
+      <td>±{{ (100 * s.pct) | num(0) }}%</td>
+      <td>{{ (100 * s.labels_unchanged) | num(1) }}%</td>
+      <td>{{ (100 * s.labels_min) | num(1) }}%</td>
+      <td>{{ (100 * s.konseling_kept) | num(1) }}%</td>
+      <td>{{ s.spearman_mean | num(4) }}</td>
+    </tr>{% endfor %}
+  </table></div>
+  <p class="muted">Persentase siswa yang label sarannya berubah saat bobot satu kriteria digeser:</p>
+  <div class="scroll"><table>
+    <tr><th>Kriteria</th><th>−20%</th><th>−10%</th><th>+10%</th><th>+20%</th></tr>
+    {% for r in sens.per_criterion %}<tr>
+      <td>{{ r.code }} {{ r.criterion }}</td>
+      <td>{{ r.deltas[-0.2] | num(1) }}%</td>
+      <td>{{ r.deltas[-0.1] | num(1) }}%</td>
+      <td>{{ r.deltas[0.1] | num(1) }}%</td>
+      <td>{{ r.deltas[0.2] | num(1) }}%</td>
+    </tr>{% endfor %}
+  </table></div>
+  {% endif %}
+
+  {% if fairness %}
+  <h2>Pemeriksaan keadilan per gender</h2>
+  <p class="muted">Ketepatan prediksi model pada {{ card.n_holdout }} siswa data uji (holdout). Kelompok di bawah 5 siswa disembunyikan.</p>
+  <div class="scroll"><table>
+    <tr><th>Gender</th><th>n</th><th>MAE</th><th>RMSE</th><th>Rata-rata prediksi</th><th>Rata-rata aktual</th></tr>
+    {% for r in fairness.prediction.itertuples() %}<tr>
+      <td>{{ r.gender }}</td>
+      <td>{{ r.n if not r.suppressed else '&lt; 5' }}</td>
+      <td>{{ (r.mae | num(3)) if not r.suppressed else '–' }}</td>
+      <td>{{ (r.rmse | num(3)) if not r.suppressed else '–' }}</td>
+      <td>{{ (r.mean_pred | num(2)) if not r.suppressed else '–' }}</td>
+      <td>{{ (r.mean_actual | num(2)) if not r.suppressed else '–' }}</td>
+    </tr>{% endfor %}
+  </table></div>
+  <p class="muted">Sebaran saran pada data pembanding menurut gender (bobot sama rata):</p>
+  <div class="scroll"><table>
+    <tr><th>Gender</th><th>n</th><th>Konseling</th><th>Olahraga</th><th>Belajar</th><th>Tidur</th><th>Chill/Healing</th><th>Rujukan</th></tr>
+    {% for r in fairness.recommendation.itertuples() %}<tr>
+      <td>{{ r.gender }}</td>
+      <td>{{ r.n if not r.suppressed else '&lt; 5' }}</td>
+      <td>{{ ((100 * r.konseling) | num(1) ~ '%') if not r.suppressed else '–' }}</td>
+      <td>{{ ((100 * r.olahraga) | num(1) ~ '%') if not r.suppressed else '–' }}</td>
+      <td>{{ ((100 * r.belajar) | num(1) ~ '%') if not r.suppressed else '–' }}</td>
+      <td>{{ ((100 * r.tidur) | num(1) ~ '%') if not r.suppressed else '–' }}</td>
+      <td>{{ ((100 * r.chill) | num(1) ~ '%') if not r.suppressed else '–' }}</td>
+      <td>{{ ((100 * r.referral) | num(1) ~ '%') if not r.suppressed else '–' }}</td>
+    </tr>{% endfor %}
+  </table></div>
   {% endif %}
 
   <h2>Data</h2>

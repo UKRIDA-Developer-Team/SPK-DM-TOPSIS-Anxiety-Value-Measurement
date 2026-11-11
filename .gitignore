@@ -20,5 +20,6 @@ deliverables/build/node_modules/
 # Per-user Claude Code settings
 .claude/settings.local.json
 
-# Real questionnaire exports and expert ratings with names stay local
+# Real questionnaire exports, private reports, and expert ratings with names stay local
 data/questionnaire/private/
+reports/private/

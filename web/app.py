@@ -28,7 +28,7 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 from starlette.templating import Jinja2Templates
 
-from spk import explain, recommend
+from spk import explain, recommend, sensitivity, validation
 from spk.criteria import CRITERIA, FEATURE_BY_KEY, FEATURES, PREDICTION
 from spk.data.repository import from_upload
 from spk.pipeline import NEW_STUDENT_ID, CohortResult
@@ -103,6 +103,24 @@ def list_payload(res: CohortResult, s: Settings) -> dict:
                         "rujukan": int(res.recs["referral"].sum())}}
 
 
+def _student_sensitivity(res: CohortResult, sid: str) -> dict:
+    sens = sensitivity.student(res, sid)
+    changed = int(sens["changed"].sum())
+    criteria_rows = []
+    for c in CRITERIA:
+        sub = sens[sens["code"] == c.code].set_index("delta")
+        criteria_rows.append({
+            "code": c.code,
+            "label": explain.PLAIN_LABELS.get(c.key, c.label),
+            "scenarios": [
+                {"delta": int(round(d * 100)), "label": str(sub.at[d, "label"]),
+                 "rank": int(sub.at[d, "rank"]), "changed": bool(sub.at[d, "changed"])}
+                for d in sensitivity.DELTAS
+            ],
+        })
+    return {"changed": changed, "total": int(len(sens)), "criteria": criteria_rows}
+
+
 def detail_payload(res: CohortResult, sid: str, s: Settings, group_label: str,
                    group_noun: str = "kelompok", group_this: str = "kelompok ini") -> dict:
     t = res.topsis
@@ -118,6 +136,7 @@ def detail_payload(res: CohortResult, sid: str, s: Settings, group_label: str,
         "factors": explain.drivers(res, sid, group=group_noun),
         "actions": explain.actions(res, sid, group=group_this),
         "criteria": explain.criteria_profile(res, sid),
+        "sensitivity": _student_sensitivity(res, sid),
         "compare": {"group": group_label, "below": float((others < sc[sid]).mean()) if len(others) else 0.0,
                     "bins": counts.tolist(), "cut_high": hi_cut, "cut_mid": mid_cut,
                     "points": sc.tolist() if len(sc) <= 200 else None},
@@ -149,9 +168,15 @@ async def meta(request: Request):
 async def kelas(request: Request):
     s = Settings(request)
     data = state().dataset(s.src)
-    out = list_payload(cohort(s), s)
-    out["source"] = {"key": s.src, "name": data.name, "dummy": data.is_dummy,
-                     "dropped": len(data.report.get("dropped_ids", []))}
+    res = cohort(s)
+    out = list_payload(res, s)
+    out["source"] = {
+        "key": s.src, "name": data.name, "dummy": data.is_dummy,
+        "dropped": len(data.report.get("dropped_ids", [])),
+        "duplicates": int(data.report.get("duplicates_removed", 0)),
+        "straight_lining": int(data.report.get("straight_lining_rows", 0)),
+    }
+    out["batch_eval"] = validation.batch_evaluation(res.students, res.topsis.closeness)
     return JSONResponse(out)
 
 
@@ -206,8 +231,12 @@ async def unggah(request: Request):
     except Exception as err:  # message shown in the settings panel; nothing is stored
         return JSONResponse({"error": str(err)[:300]}, status_code=422)
     src = state().add_upload(data)
-    return JSONResponse({"src": src, "name": data.name, "n": len(data.frame),
-                         "dropped": len(data.report.get("dropped_ids", []))})
+    return JSONResponse({
+        "src": src, "name": data.name, "n": len(data.frame),
+        "dropped": len(data.report.get("dropped_ids", [])),
+        "duplicates": int(data.report.get("duplicates_removed", 0)),
+        "straight_lining": int(data.report.get("straight_lining_rows", 0)),
+    })
 
 
 async def ekspor(request: Request):
@@ -250,6 +279,8 @@ async def method(request: Request):
     importance = sorted(card["feature_importance"].items(), key=lambda kv: -kv[1])
     return templates.TemplateResponse(request, "method.html", {
         "criteria": CRITERIA, "card": card, "val": st.validation, "profiles": PROFILE_LABELS,
+        "comparison": list(st.comparison.values()) if st.comparison else None,
+        "fairness": st.fairness, "sens": st.sensitivity_summary,
         "equal": 1 / len(CRITERIA), "data_weights": st.data_weights, "expert_weights": st.expert_weights,
         "importance": [(FEATURE_BY_KEY[k].label, v) for k, v in importance],
         "hand": topsis(HAND_X, HAND_W, HAND_KINDS), "hand_x": HAND_X, "hand_w": HAND_W, "hand_kinds": HAND_KINDS,

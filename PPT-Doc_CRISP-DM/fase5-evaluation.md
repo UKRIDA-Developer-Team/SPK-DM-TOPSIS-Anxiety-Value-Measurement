@@ -9,136 +9,120 @@
 
 | Lapis | Pertanyaan | Metode |
 |---|---|---|
-| Teknis (Data Mining) | Seberapa akurat prediksi skor kecemasan? | MAE, MSE, RMSE, R², perbandingan algoritma, analisis galat |
-| Keputusan (SPK) | Apakah rekomendasi stabil dan masuk akal? | Uji sensitivitas bobot, perbandingan profil, contoh kasus |
-| Etika | Apakah hasil adil antar kelompok? | MAE dan sebaran rekomendasi per gender |
-| Bisnis | Apakah tujuan Fase 1 tercapai? | Kriteria keberhasilan, evaluasi pengguna |
+| Teknis (Data Mining 1) | Seberapa akurat prediksi skor kecemasan? | MAE, MSE, RMSE, R², validasi silang 5-fold, perbandingan 5 algoritma |
+| Keputusan (SPK + DM 2) | Apakah peringkat TOPSIS selaras dengan kecemasan terukur dan stabil? | Korelasi Spearman ρ, *hit rate* 20% teratas, cek arah kriteria, uji sensitivitas ±10%/±20% |
+| Etika (*Fairness*) | Apakah galat prediksi dan sebaran saran adil antar gender? | MAE/RMSE dan distribusi saran per kelompok gender |
+| Bisnis | Apakah tujuan Fase 1 tercapai? | Kriteria keberhasilan D1–D4 dan S1–S4 |
 
 ## 2. Metrik Regresi
 
-Masalahnya regresi, jadi metrik yang dipakai:
+### 2.1 Model dasar (Kaggle), 4.000 data *holdout* (16.000 data latih)
 
-| Metrik | Rumus | Arti |
-|---|---|---|
-| MAE | (1/n) Σ \|y − ŷ\| | rata-rata selisih absolut, dalam satuan skor (0–10) |
-| MSE | (1/n) Σ (y − ŷ)² | menghukum kesalahan besar |
-| RMSE | √MSE | seperti MSE, dalam satuan skor |
-| R² | 1 − SS_res / SS_tot | porsi variasi target yang dijelaskan model |
+| Model | MAE CV (5-fold) | MAE uji | RMSE uji | R² uji |
+|---|---|---|---|---|
+| Baseline rata-rata | 1,2233 ± 0,0087 | 1,2175 | 1,5089 | −0,0008 |
+| **Random Forest (dipakai)** | **0,7734 ± 0,0048** | **0,7657** | **0,9523** | **0,6014** |
 
-### 2.1 Model dasar (Kaggle), data uji 2.000 baris
+Rata-rata prediksi meleset ±0,77 poin pada skala 0–10 dan menjelaskan 60,1% variasi skor kecemasan pada 4.000 siswa yang belum pernah dilihat model.
 
-| MAE | MSE | RMSE | R² |
-|---|---|---|---|
-| **0,7668** | 0,9112 | 0,9546 | **0,6136** |
+### 2.2 Analisis galat & perbandingan algoritma
 
-Rata-rata prediksi meleset ±0,77 poin pada skala 0–10, dan model menjelaskan 61% variasi skor kecemasan. Hasil ini sama persis dengan notebook Colab, yang diverifikasi otomatis di `tests/test_topsis.py`.
+- Rentang prediksi model sintetis berada di `0,30–7,26` dibanding rentang aktual `0,00–9,11` (rata-rata prediksi antar pohon menarik nilai ekstrem ke tengah). Karena itu aturan pengaman memakai **persentil ke-90** (`4,53`) dari distribusi prediksi referensi.
+- Perbandingan lengkap 5 algoritma tersedia di `models/model_comparison.json` dan halaman `/cara-perhitungan` (Fase 4 §2.3): Regresi Linear (`MAE uji 0,7600`) dan Gradient Boosting (`MAE uji 0,7598`) selisih ≤ 0,006 poin dari Random Forest (`0,7657`), sedangkan Decision Tree tunggal (`0,8212`) dan baseline rata-rata (`1,2175`) jauh lebih tinggi galatnya.
 
-### 2.2 Analisis galat
-
-- Grafik aktual vs prediksi (halaman Analisis) menunjukkan titik mengikuti garis diagonal. Prediksi untuk skor ekstrem cenderung **ditarik ke tengah**: rentang prediksi 0,37–7,09, sedangkan rentang aktual 0–9,11. Ini sifat umum Random Forest, yang merata-ratakan pohon.
-- Konsekuensinya, siswa dengan kecemasan sangat tinggi dapat terprediksi lebih rendah dari sebenarnya. Karena itu aturan pengaman memakai **persentil** (10% prediksi tertinggi), bukan ambang absolut.
-
-### 2.3 Perbandingan algoritma
-
-Lihat Fase 4 §2.3. RF setara dengan regresi linear dan gradient boosting (selisih MAE ≤ 0,012), jauh lebih baik dari baseline (MAE 1,237) dan pohon tunggal (MAE 0,867).
-
-### 2.4 Pelatihan ulang dan pengujian pada data riil
+### 2.3 Pelatihan ulang pada data riil (siap pakai)
 
 | Uji | Data | Hasil |
 |---|---|---|
-| Pemilihan strategi | CV 5-fold × 2 pada 80% data kuesioner | ⟦ISI: MAE CV per strategi⟧ |
-| *Holdout* | 20% data kuesioner yang tidak dipakai memilih | ⟦ISI: MAE/RMSE/R² model terpilih vs model Kaggle (S0)⟧ |
-| Data baru | respons yang masuk setelah pelatihan (`scripts/evaluate.py` atau unggah di aplikasi) | ⟦ISI⟧ |
+| Pemilihan strategi (`spk/retrain.py`) | *Repeated 5-fold CV* pada 80% data kuesioner | ⟦ISI setelah `scripts/train_model.py --stage real`⟧ |
+| *Holdout* riil | 20% data kuesioner yang tidak dipakai memilih | ⟦ISI: MAE/RMSE/R² strategi terpilih vs S0⟧ |
+| Data baru (`scripts/evaluate_model.py` / unggahan) | respons berlabel berikutnya | ⟦ISI⟧ |
 
-Kriteria D4 (Fase 1) tercapai bila MAE model terpilih lebih rendah dari S0 pada *holdout*.
+## 3. Evaluasi Modul Keputusan (TOPSIS & Validasi Data Mining)
 
-## 3. Evaluasi Modul Keputusan (TOPSIS)
+### 3.1 Kesesuaian hitung tangan & validasi peringkat (`spk/validation.py`)
 
-### 3.1 Kesesuaian dengan notebook
+- **Uji hitung tangan (`tests/test_topsis.py`, `docs/hand-calculation.md`):** memverifikasi contoh 4 siswa (A–D) hingga 4 angka desimal, kasus khusus kolom nol, siswa identik (`Cᵢ = 0,5`), serta pemeringkatan berimbang (*dense rank* untuk nilai seri).
+- **Keselarasan dengan kecemasan terukur (separuh *holdout*, `n = 2.000`):**
 
-Uji otomatis `tests/test_topsis.py` memastikan aplikasi mereproduksi keluaran notebook Minggu 8: Ci lima baris pertama (mis. 0,319774 dan 0,361205), siswa paling urgen (indeks 15427, Ci 0,852575), nilai A+/A−, dan jumlah label (Belajar 2.774, Chill/Healing 2.688, Konseling 2.000, Olahraga 1.724, Tidur 814). Uji tambahan memeriksa contoh hitung tangan: siswa yang sama dengan A+ mendapat Ci = 1, sama dengan A− mendapat Ci = 0, dan tepat di tengah mendapat Ci = 0,5. Satu siswa yang dinilai sendiri juga harus mendapat Ci dan label yang sama dengan saat dinilai bersama populasinya.
+| Profil bobot | Korelasi Spearman ρ vs kecemasan terukur | Tertangkap di 20% teratas (*top-20% hit*) |
+|---|---|---|
+| Sama rata (bawaan) | **0,707** | **61,0%** |
+| Berdasarkan data (`∝ \|ρ\|`) | **0,737** | **59,0%** |
 
-### 3.2 Sensitivitas bobot (langkah 13 notebook)
+- **Pemeriksaan arah kriteria (`n = 4.000` *holdout*):**
 
-Notebook merencanakan langkah 13 (*sensitivity analysis*, variasi bobot) tetapi belum mengimplementasikannya. Aplikasi melengkapinya dengan tiga uji.
-
-**Per kriteria.** Bobot satu kriteria diubah −20%, −10%, +10%, dan +20%, lalu bobot lain dinormalkan ulang agar Σw = 1. Yang dihitung adalah porsi siswa (dari 10.000) yang labelnya berubah. Ambang Konseling juga dihitung ulang dengan bobot yang sama.
-
-| Kriteria (profil A) | −20% | −10% | +10% | +20% |
+| Kode | Kriteria | Arah diasumsikan | Spearman ρ | Hasil |
 |---|---|---|---|---|
-| Jam belajar | 1,3% | 0,8% | 0,7% | 1,6% |
-| Nilai rapor | 0,1% | 0,0% | 0,1% | 0,1% |
-| Prediksi kecemasan | 0,5% | 0,3% | 0,3% | 0,5% |
-| Jam tidur | 0,4% | 0,2% | 0,2% | 0,4% |
-| Aktivitas fisik | 1,7% | 0,8% | 0,8% | 1,7% |
-| Tekanan finansial | 1,2% | 0,6% | 0,7% | 1,3% |
-| Ekspektasi keluarga | 0,9% | 0,5% | 0,5% | 1,0% |
-| *Burnout* | 1,9% | 0,9% | 0,9% | 1,5% |
+| C1 | Jam belajar per hari | `+` (benefit) | +0,237 | sesuai |
+| C2 | Nilai rata-rata rapor | `−` (cost) | +0,052 | **lemah** |
+| C3 | Prediksi kecemasan (RF) | `+` (benefit) | +0,764 | sesuai |
+| C4 | Jam tidur per malam | `−` (cost) | −0,206 | sesuai |
+| C5 | Hari olahraga per minggu | `−` (cost) | −0,104 | sesuai |
+| C6 | Tekanan finansial | `+` (benefit) | +0,349 | sesuai |
+| C7 | Ekspektasi keluarga | `+` (benefit) | +0,243 | sesuai |
+| C8 | Kelelahan (*burnout*) | `+` (benefit) | +0,675 | sesuai |
 
-Perubahan ±10% pada satu bobot mengubah paling banyak 0,9% label. Kriteria paling sensitif adalah *burnout* dan aktivitas fisik, karena sebarannya paling lebar sehingga paling menentukan jarak ke A+ dan A−.
+Tujuh dari delapan kriteria sejalan dengan jenis benefit/cost-nya. C2 (nilai rapor) berasosiasi lemah (`|ρ| < 0,10`) pada data sintetis, namun arah `cost` tetap dipertahankan karena aturan intervensi Belajar bergantung padanya; hal ini dilaporkan terbuka pada halaman `/cara-perhitungan`.
 
-**Acak menyeluruh.** Semua bobot dikalikan faktor acak U(1 − p, 1 + p) sebanyak 100 kali, lalu populasi dinilai ulang. Tiga ukuran dicatat: porsi label yang tetap, porsi kelompok Konseling awal yang tetap Konseling, dan korelasi peringkat Spearman antara Ci awal dan Ci baru.
+### 3.2 Sensitivitas dan stabilitas bobot (`spk/sensitivity.py`)
 
-| Profil | p | Label tetap | Kelompok Konseling tetap | Spearman ρ | Iterasi terburuk (label) |
-|---|---|---|---|---|---|
-| A | ±10% | **99,1%** | 97,7% | 0,9987 | 98,2% |
-| A | ±20% | 98,2% | 95,5% | 0,9946 | 95,8% |
-| B | ±10% | 99,7% | 99,2% | 0,9997 | 99,2% |
-| B | ±20% | 99,3% | 98,2% | 0,9989 | 98,3% |
-| C | ±10% | 99,9% | 99,8% | 0,9998 | 99,7% |
-| C | ±20% | 99,8% | 99,6% | 0,9993 | 99,3% |
+Diuji pada seluruh **20.000 siswa data referensi** dengan bobot sama rata:
 
-Semua profil memenuhi kriteria S1 (≥ 90% label tetap pada ±10%). Stabilitas tinggi ini wajar karena hanya label Konseling yang bergantung pada bobot, sedangkan label lain memakai kuartil kriteria. Profil A paling "peka" karena semua kriteria berbobot sama, sehingga lebih banyak siswa berada di dekat ambang Konseling. Profil C paling stabil karena didominasi satu kriteria (*burnout*).
+**Gangguan acak serentak (`100×`, `U(1 − p, 1 + p)`):**
 
-**Per siswa.** Halaman Rekomendasi menampilkan tabel 8 kriteria × 4 perubahan untuk siswa yang sedang dinilai, berisi label dan persentil Ci tiap skenario. Sel yang labelnya berubah diwarnai. Siswa yang labelnya berubah berarti berada di dekat ambang Konseling, dan aplikasi menyarankan peninjauan manual.
+| Gangguan | Label saran tetap | Minimum tetap | Kelompok Konseling tetap | Spearman ρ |
+|---|---|---|---|---|
+| **±10%** | **99,1%** | 98,2% | 97,8% | 0,9987 |
+| **±20%** | **98,3%** | 95,9% | 95,7% | 0,9946 |
 
-### 3.3 Perbandingan profil
+**Pergeseran per satu kriteria (`%` siswa yang label sarannya berubah):**
 
-| Pasangan profil | Spearman ρ peringkat | Kelompok Konseling yang sama | Label sama |
-|---|---|---|---|
-| A vs B | 0,961 | 89,0% | 95,6% |
-| A vs C | 0,941 | 82,8% | 93,1% |
-| B vs C | 0,967 | 90,1% | 96,0% |
+| Kriteria | −20% | −10% | +10% | +20% |
+|---|---|---|---|---|
+| C1 Jam belajar per hari | 1,2% | 0,6% | 0,8% | 1,5% |
+| C2 Nilai rata-rata rapor | 0,1% | 0,0% | 0,1% | 0,1% |
+| C3 Prediksi kecemasan (RF) | 0,5% | 0,2% | 0,3% | 0,5% |
+| C4 Jam tidur per malam | 0,3% | 0,2% | 0,2% | 0,4% |
+| C5 Hari olahraga per minggu | 1,6% | 0,8% | 0,8% | 1,7% |
+| C6 Tekanan finansial | 1,1% | 0,6% | 0,7% | 1,3% |
+| C7 Ekspektasi keluarga | 0,8% | 0,4% | 0,5% | 0,9% |
+| C8 Kelelahan (*burnout*) | 1,9% | 0,9% | 0,7% | 1,4% |
 
-Tiga cara pembobotan yang sangat berbeda (sama rata, pakar, dan objektif dari data) menghasilkan urutan prioritas yang hampir sama (ρ ≥ 0,94). Artinya, hasil TOPSIS tidak bergantung berlebihan pada pilihan bobot tertentu. Perbedaan terbesar adalah A vs C: 17% kelompok Konseling berbeda, karena profil C hampir hanya melihat *burnout*. Profil A dipertahankan sebagai bawaan karena sesuai notebook dan tidak mengabaikan kriteria mana pun.
-
-### 3.4 Contoh kasus
-
-Siswa STU01115 (Fase 4 §4.4) mendapat label **Tidur**. Jam tidurnya 5,2 jam, di bawah kuartil bawah populasi (5,5 jam), sedangkan aktivitas fisik, jam belajar, dan nilainya masih dalam rentang wajar. Ci-nya 0,361 (persentil 48), jadi siswa ini bukan prioritas utama. Hasil ini masuk akal secara domain: masalahnya spesifik (kurang tidur), bukan kecemasan tinggi.
-
-Profil contoh "Risiko tinggi" di aplikasi (prediksi kecemasan 6,63, *burnout* 8, tidur 4,5 jam) mendapat Ci 0,809 (persentil 99,8) dan label **Konseling** di ketiga profil, dengan aturan pengaman aktif. Profil "Risiko rendah" mendapat Ci 0,200 dan label **Chill/Healing**.
+Perubahan ±10% pada satu bobot hanya mengubah paling banyak **0,9%** label saran, jauh melampaui syarat S1 (≥ 90% stabil). Pada antarmuka siswa (*drawer* & *Analisis satu siswa*), tersedia pula tabel stabilitas 32 skenario per siswa.
 
 ## 4. Keadilan (*Fairness*)
 
-| Gender | n (uji) | MAE |
-|---|---|---|
-| Female | 964 | 0,768 |
-| Male | 948 | 0,767 |
-| Other | 88 | 0,751 |
+Pemeriksaan pada **4.000 siswa *holdout*** (tidak pernah dilihat saat pelatihan):
 
-Selisih MAE antar gender < 0,02 poin. Sebaran label profil A per gender pada populasi referensi juga hampir sama:
-
-| Gender | Konseling | Olahraga | Belajar | Tidur | Chill/Healing |
+| Gender | n | MAE | RMSE | Rata-rata prediksi | Rata-rata aktual |
 |---|---|---|---|---|---|
-| Female (n = 4.854) | 19,5% | 16,9% | 27,9% | 8,2% | 27,5% |
-| Male (n = 4.710) | 20,7% | 17,3% | 27,5% | 8,1% | 26,4% |
-| Other (n = 436) | 18,3% | 20,2% | 28,7% | 7,6% | 25,2% |
+| Female | 1.901 | 0,783 | 0,970 | 2,99 | 3,00 |
+| Male | 1.896 | 0,749 | 0,935 | 3,04 | 3,09 |
+| Other | 203 | 0,758 | 0,951 | 2,95 | 2,99 |
 
-Jadi tidak ditemukan bias gender yang berarti. Gender juga bukan kriteria TOPSIS. Untuk data riil, pemeriksaan yang sama dijalankan pada *holdout* ⟦ISI⟧. Kelompok dengan kurang dari 5 orang tidak ditampilkan demi privasi.
+Selisih MAE antar gender kecil (0,034 poin). Sebaran saran pada **20.000 data referensi** (bobot sama rata) juga merata antar kelompok:
+
+| Gender | n | Konseling | Olahraga | Belajar | Tidur | Chill/Healing | Rujukan |
+|---|---|---|---|---|---|---|---|
+| Female | 9.632 | 19,8% | 14,3% | 25,0% | 13,3% | 27,6% | 10,2% |
+| Male | 9.561 | 20,2% | 14,4% | 25,9% | 12,4% | 27,1% | 9,9% |
+| Other | 807 | 19,3% | 15,7% | 24,8% | 13,0% | 27,1% | 8,6% |
+
+Kelompok di bawah 5 siswa disembunyikan secara otomatis (`spk/validation.py::MIN_GROUP = 5`) demi privasi.
 
 ## 5. Evaluasi terhadap Tujuan Bisnis
 
 | Tujuan (Fase 1) | Bukti | Status |
 |---|---|---|
-| Deteksi dini | prediksi skor dari faktor non-gejala; persentil terhadap populasi | tercapai |
-| Prioritas siswa | nilai preferensi Ci + unggah banyak siswa + unduh daftar | tercapai |
-| Rekomendasi beralasan | jejak aturan label, langkah perhitungan TOPSIS, posisi per kriteria, kalimat alasan, uji sensitivitas | tercapai |
-| Sesuai populasi SMA | pelatihan ulang dengan kuesioner | ⟦ISI setelah data riil⟧ |
-| Diterima pengguna | Google Form evaluasi (pemahaman, kesesuaian, manfaat, stabilitas, tampilan) | ⟦ISI setelah uji pengguna⟧ |
+| Deteksi dini | prediksi RF dari 11 faktor non-gejala + aturan rujukan 10% teratas (`≥ 4,53`) | tercapai |
+| Prioritas siswa | skor prioritas TOPSIS 0–100 + filter/cari/urutkan + ekspor CSV siswa perlu perhatian | tercapai |
+| Rekomendasi beralasan | faktor utama berdasar pangsa jarak `D−²`, median pembanding, saran area dominan, stabilitas bobot | tercapai |
+| Sesuai populasi SMA | pipeline pelatihan ulang `spk/retrain.py` siap pakai | ⟦ISI setelah data riil⟧ |
+| Diterima pengguna | uji pengguna pada antarmuka baru | ⟦ISI setelah uji pengguna⟧ |
 
 ## 6. Keputusan Lanjutan
 
-1. **Lanjut ke deployment** dengan model Kaggle sebagai model awal dan profil A sebagai bawaan.
-2. Jalankan pipeline data riil begitu ekspor kuesioner tersedia, lalu perbarui metrik di laporan ini. Populasi referensi TOPSIS ikut beralih ke data riil bila respons ≥ 50.
-3. Validasi aturan label dan bobot profil B dengan guru BK atau psikolog, yaitu kesesuaian label pada 20–30 kasus.
-4. Pengembangan lanjutan: bobot AHP dari penilaian pakar, segmentasi siswa (*clustering*), dan aturan label yang juga memakai kriteria tekanan finansial dan keluarga.
+1. Mempertahankan model dasar sintetis hingga ekspor kuesioner riil terkumpul dan lolos pemeriksaan `scripts/inspect_questionnaire.py`.
+2. Mengumpulkan penilaian pakar guru BK/psikolog ke `data/weights/expert_ratings.csv` untuk mengaktifkan profil bobot *Penilaian pakar*.
+3. Pengembangan lanjutan: segmentasi siswa (*clustering*), formulir evaluasi pengguna, dan pengumpulan data longitudinal.

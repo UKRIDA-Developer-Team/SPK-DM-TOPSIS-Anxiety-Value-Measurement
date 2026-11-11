@@ -15,9 +15,12 @@ import joblib
 import numpy as np
 import pandas as pd
 import sklearn
-from sklearn.ensemble import RandomForestRegressor
+from sklearn.dummy import DummyRegressor
+from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
+from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-from sklearn.model_selection import KFold, cross_val_score, train_test_split
+from sklearn.model_selection import KFold, cross_val_score, cross_validate, train_test_split
+from sklearn.tree import DecisionTreeRegressor
 
 from .criteria import FEATURE_KEYS, GENDERS, PREDICTION, TARGET
 
@@ -112,3 +115,55 @@ def load(directory: Path) -> TrainedModel:
         raise RuntimeError(f"model was saved with scikit-learn {card.get('sklearn_version')}, "
                            f"installed is {sklearn.__version__}; retrain with scripts/train_model.py")
     return TrainedModel(joblib.load(model_path), card)
+
+
+def _candidate_estimators() -> list[tuple[str, str, object]]:
+    return [
+        ("baseline_mean", "Baseline rata-rata", DummyRegressor(strategy="mean")),
+        ("linear_regression", "Regresi linear", LinearRegression()),
+        ("decision_tree", "Decision Tree (kedalaman 10)",
+         DecisionTreeRegressor(max_depth=10, min_samples_leaf=2, random_state=SEED)),
+        ("gradient_boosting", "Gradient Boosting", GradientBoostingRegressor(random_state=SEED)),
+        ("random_forest", "Random Forest (dipakai)", RandomForestRegressor(**RF_PARAMS)),
+    ]
+
+
+def compare_algorithms(students: pd.DataFrame) -> dict[str, dict]:
+    """Compare candidate regressors using the same 80/20 split and 5-fold CV as train()."""
+    data = students.dropna(subset=[TARGET])
+    train_df, hold_df = train_test_split(data, test_size=HOLDOUT_SHARE, random_state=SEED)
+    x_train, y_train = encode(train_df), train_df[TARGET]
+    x_hold, y_hold = encode(hold_df), hold_df[TARGET]
+    kf = KFold(5, shuffle=True, random_state=SEED)
+    scoring = {"mae": "neg_mean_absolute_error", "rmse": "neg_root_mean_squared_error", "r2": "r2"}
+    out: dict[str, dict] = {}
+    for key, label, estimator in _candidate_estimators():
+        cv = cross_validate(estimator, x_train, y_train, cv=kf, scoring=scoring)
+        fitted = estimator.fit(x_train, y_train)
+        hold_pred = np.clip(fitted.predict(x_hold), 0, 10)
+        hold_m = metrics(y_hold, hold_pred)
+        out[key] = {
+            "label": label,
+            "n_train": int(len(train_df)),
+            "n_holdout": int(len(hold_df)),
+            "cv_mae": float(-cv["test_mae"].mean()),
+            "cv_mae_std": float(cv["test_mae"].std()),
+            "cv_rmse": float(-cv["test_rmse"].mean()),
+            "cv_r2": float(cv["test_r2"].mean()),
+            "holdout_mae": hold_m["mae"],
+            "holdout_rmse": hold_m["rmse"],
+            "holdout_r2": hold_m["r2"],
+        }
+    return out
+
+
+def save_comparison(comparison: dict[str, dict], directory: Path) -> Path:
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / "model_comparison.json"
+    path.write_text(json.dumps(comparison, indent=2))
+    return path
+
+
+def load_comparison(directory: Path) -> dict[str, dict] | None:
+    path = directory / "model_comparison.json"
+    return json.loads(path.read_text()) if path.exists() else None

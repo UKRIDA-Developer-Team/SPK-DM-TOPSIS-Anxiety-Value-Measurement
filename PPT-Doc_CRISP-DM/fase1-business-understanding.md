@@ -69,18 +69,18 @@ Dalam proyek ini, **benefit** berarti nilai tinggi mendekatkan siswa ke solusi i
 
 | Kode | Kriteria | Target | Hasil |
 |---|---|---|---|
-| D1 | Model lebih baik dari baseline rata-rata | MAE < baseline | Tercapai (0,767 vs 1,237 pada data uji Kaggle) |
-| D2 | Daya jelaskan model | R² ≥ 0,60 | Tercapai (0,614 pada data uji Kaggle) |
-| D3 | Faktor dominan masuk akal secara teori | Faktor stres/kelelahan di peringkat atas | Tercapai (stres 0,43, *burnout* 0,30) |
+| D1 | Model lebih baik dari baseline rata-rata | MAE < baseline | Tercapai (0,766 vs 1,217 pada 4.000 data uji Kaggle) |
+| D2 | Daya jelaskan model | R² ≥ 0,60 | Tercapai (0,601 pada 4.000 data uji Kaggle) |
+| D3 | Faktor dominan masuk akal secara teori | Faktor stres/kelelahan di peringkat atas | Tercapai (stres 0,451, *burnout* 0,309) |
 | D4 | Kinerja pada data riil | MAE lebih rendah dari model Kaggle tanpa latih ulang | ⟦ISI dari laporan data riil⟧ |
 
 ### 5.2 SPK
 
 | Kode | Kriteria | Target | Hasil |
 |---|---|---|---|
-| S1 | Stabilitas terhadap perubahan bobot | ≥ 90% label tetap saat bobot diubah acak ±10% | Profil A: 99,1%; B: 99,7%; C: 99,9% |
-| S2 | Setiap rekomendasi dapat dijelaskan | 100% hasil disertai langkah perhitungan TOPSIS, jejak aturan label, dan alasan | Tercapai di aplikasi |
-| S3 | Aturan pengaman | Siswa berisiko tinggi selalu mendapat rujukan konseling | Tercapai (10% prediksi tertinggi) |
+| S1 | Stabilitas terhadap perubahan bobot | ≥ 90% label tetap saat bobot diubah acak ±10% | Tercapai (99,1% pada 20.000 data referensi; 97,8% Konseling tetap) |
+| S2 | Setiap rekomendasi dapat dijelaskan | 100% hasil disertai faktor utama, rincian posisi per kriteria, dan saran | Tercapai di aplikasi (serta langkah TOPSIS di `/cara-perhitungan`) |
+| S3 | Aturan pengaman | Siswa berisiko tinggi selalu mendapat rujukan konseling | Tercapai (10% prediksi tertinggi, ambang ≥ 4,53) |
 | S4 | Kebergunaan | Skor rata-rata evaluasi pengguna (Google Form, skala 1–5) ≥ 4 | ⟦ISI setelah uji pengguna⟧ |
 
 ## 6. Rencana Proyek
@@ -90,6 +90,6 @@ Dalam proyek ini, **benefit** berarti nilai tinggi mendekatkan siswa ke solusi i
 | 1. Business Understanding | Merumuskan masalah, tujuan, kriteria, dan alternatif | Dokumen ini |
 | 2. Data Understanding | Memahami dataset Kaggle dan kuesioner riil | Kamus data, statistik deskriptif |
 | 3. Data Preparation | Sampling, encoding, pemetaan kuesioner → fitur, pembagian data | Dataset siap model |
-| 4. Modeling | Random Forest, pelatihan ulang, TOPSIS + aturan label | Model + matriks keputusan |
-| 5. Evaluation | Metrik regresi, perbandingan algoritma, sensitivitas bobot, keadilan | Laporan evaluasi |
-| 6. Deployment | Aplikasi Streamlit bilingual di Streamlit Community Cloud | Aplikasi daring + panduan |
+| 4. Modeling | Random Forest, perbandingan 5 algoritma, TOPSIS + aturan area dominan | Model + matriks keputusan |
+| 5. Evaluation | Metrik regresi, validasi keselarasan TOPSIS, sensitivitas bobot, keadilan per gender | Laporan evaluasi |
+| 6. Deployment | Aplikasi web Starlette (`web/app.py`): Analisis kelas, Analisis satu siswa, Cara perhitungan | Aplikasi lokal/daring + dokumentasi |

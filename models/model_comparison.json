@@ -1,0 +1,62 @@
+{
+  "baseline_mean": {
+    "label": "Baseline rata-rata",
+    "n_train": 16000,
+    "n_holdout": 4000,
+    "cv_mae": 1.2232892507924804,
+    "cv_mae_std": 0.008740609926492547,
+    "cv_rmse": 1.5171447538149483,
+    "cv_r2": -5.48762243478329e-05,
+    "holdout_mae": 1.217465592577295,
+    "holdout_rmse": 1.5089042286894436,
+    "holdout_r2": -0.000832505076699297
+  },
+  "linear_regression": {
+    "label": "Regresi linear",
+    "n_train": 16000,
+    "n_holdout": 4000,
+    "cv_mae": 0.7663189448951497,
+    "cv_mae_std": 0.004448243384490487,
+    "cv_rmse": 0.9550673576554942,
+    "cv_r2": 0.6036716999314335,
+    "holdout_mae": 0.7600321156772268,
+    "holdout_rmse": 0.944406592367423,
+    "holdout_r2": 0.6079368087255521
+  },
+  "decision_tree": {
+    "label": "Decision Tree (kedalaman 10)",
+    "n_train": 16000,
+    "n_holdout": 4000,
+    "cv_mae": 0.8488197101463308,
+    "cv_mae_std": 0.008633576947276867,
+    "cv_rmse": 1.07068152343721,
+    "cv_r2": 0.5018685251236092,
+    "holdout_mae": 0.8211867623832508,
+    "holdout_rmse": 1.0363680710919188,
+    "holdout_r2": 0.5278651050740667
+  },
+  "gradient_boosting": {
+    "label": "Gradient Boosting",
+    "n_train": 16000,
+    "n_holdout": 4000,
+    "cv_mae": 0.7689638317583747,
+    "cv_mae_std": 0.004299921855389435,
+    "cv_rmse": 0.9576152222438793,
+    "cv_r2": 0.6015556042356973,
+    "holdout_mae": 0.7598176670999675,
+    "holdout_rmse": 0.9434953463655796,
+    "holdout_r2": 0.608693037361968
+  },
+  "random_forest": {
+    "label": "Random Forest (dipakai)",
+    "n_train": 16000,
+    "n_holdout": 4000,
+    "cv_mae": 0.7733622680192422,
+    "cv_mae_std": 0.004848266677557609,
+    "cv_rmse": 0.9624227620734797,
+    "cv_r2": 0.5975519525530157,
+    "holdout_mae": 0.7656625668146323,
+    "holdout_rmse": 0.9523041285732171,
+    "holdout_r2": 0.6013521878392041
+  }
+}

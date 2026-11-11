@@ -86,6 +86,7 @@ def test_student_detail():
     crit = {c["code"]: c for c in d["criteria"]}
     assert len(crit) == 8 and crit["C4"]["concern"] == 1.0 and crit["C4"]["worse"]   # least sleep in the class
     assert crit["C3"]["label"] == "Perkiraan tingkat kecemasan"
+    assert d["sensitivity"]["total"] == 32 and len(d["sensitivity"]["criteria"]) == 8
     assert call("GET", "/api/siswa/NOPE")["status"] == 404
 
 
@@ -122,6 +123,7 @@ def test_upload_then_rank():
     assert r["status"] == 200 and d["n"] == 250 and d["name"] == "kelas_xi"
     listing = get_json("/api/kelas", {"src": d["src"]})
     assert listing["source"]["name"] == "kelas_xi" and listing["summary"]["n"] == 250
+    assert listing["batch_eval"]["n"] == 250 and listing["batch_eval"]["spearman"] > 0.5
 
 
 def test_upload_error_is_readable():
@@ -134,3 +136,5 @@ def test_method_page():
     r = call("GET", "/cara-perhitungan")
     html = r["body"].decode()
     assert r["status"] == 200 and "TOPSIS" in html and "Validasi" in html
+    for heading in ("Perbandingan algoritma", "Sensitivitas", "Pemeriksaan keadilan per gender"):
+        assert heading in html

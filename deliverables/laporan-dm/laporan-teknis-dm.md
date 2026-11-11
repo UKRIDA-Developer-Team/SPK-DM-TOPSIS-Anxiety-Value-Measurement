@@ -4,9 +4,9 @@
 
 # Pendahuluan
 
-Laporan ini mendokumentasikan teknik Data Mining pada proyek akhir **Sistem Pendukung Keputusan Rekomendasi Penanganan Kecemasan Siswa**. Laporan ini bukan proyek baru. Fokusnya adalah validasi teknis *pipeline* Data Mining dengan metodologi **CRISP-DM** (*Cross-Industry Standard Process for Data Mining*): pemahaman masalah, pemahaman dan persiapan data, pemodelan Random Forest, evaluasi, dan integrasi model ke aplikasi web berbasis Streamlit. Aplikasi tersebut menggabungkan prediksi Data Mining dengan metode SPK TOPSIS (*Technique for Order Preference by Similarity to Ideal Solution*).
+Laporan ini mendokumentasikan teknik Data Mining pada proyek akhir **Sistem Pendukung Keputusan Rekomendasi Penanganan Kecemasan Siswa**. Laporan ini bukan proyek baru. Fokusnya adalah validasi teknis *pipeline* Data Mining dengan metodologi **CRISP-DM** (*Cross-Industry Standard Process for Data Mining*): pemahaman masalah, pemahaman dan persiapan data, pemodelan Random Forest, evaluasi, dan integrasi model ke aplikasi web berbasis Starlette (`web/app.py`). Aplikasi tersebut menggabungkan prediksi Data Mining dengan metode SPK TOPSIS (*Technique for Order Preference by Similarity to Ideal Solution*).
 
-Bagian bertanda ⟦ISI …⟧ diisi setelah *pipeline* dijalankan pada data kuesioner riil yang bersifat rahasia. Angka agregatnya dihasilkan otomatis oleh `scripts/train.py --stage real`.
+Bagian bertanda ⟦ISI …⟧ diisi setelah *pipeline* dijalankan pada data kuesioner riil yang bersifat rahasia. Angka agregatnya dihasilkan otomatis oleh `scripts/train_model.py --stage real`.
 
 [[PAGEBREAK]]
 # 1. Business Understanding
@@ -80,18 +80,18 @@ Dalam proyek ini, **benefit** berarti nilai tinggi mendekatkan siswa ke solusi i
 
 | Kode | Kriteria | Target | Hasil |
 |---|---|---|---|
-| D1 | Model lebih baik dari baseline rata-rata | MAE < baseline | Tercapai (0,767 vs 1,237 pada data uji Kaggle) |
-| D2 | Daya jelaskan model | R² ≥ 0,60 | Tercapai (0,614 pada data uji Kaggle) |
-| D3 | Faktor dominan masuk akal secara teori | Faktor stres/kelelahan di peringkat atas | Tercapai (stres 0,43, *burnout* 0,30) |
+| D1 | Model lebih baik dari baseline rata-rata | MAE < baseline | Tercapai (0,766 vs 1,217 pada 4.000 data uji Kaggle) |
+| D2 | Daya jelaskan model | R² ≥ 0,60 | Tercapai (0,601 pada 4.000 data uji Kaggle) |
+| D3 | Faktor dominan masuk akal secara teori | Faktor stres/kelelahan di peringkat atas | Tercapai (stres 0,451, *burnout* 0,309) |
 | D4 | Kinerja pada data riil | MAE lebih rendah dari model Kaggle tanpa latih ulang | ⟦ISI dari laporan data riil⟧ |
 
 ### 1.5.2 SPK
 
 | Kode | Kriteria | Target | Hasil |
 |---|---|---|---|
-| S1 | Stabilitas terhadap perubahan bobot | ≥ 90% label tetap saat bobot diubah acak ±10% | Profil A: 99,1%; B: 99,7%; C: 99,9% |
-| S2 | Setiap rekomendasi dapat dijelaskan | 100% hasil disertai langkah perhitungan TOPSIS, jejak aturan label, dan alasan | Tercapai di aplikasi |
-| S3 | Aturan pengaman | Siswa berisiko tinggi selalu mendapat rujukan konseling | Tercapai (10% prediksi tertinggi) |
+| S1 | Stabilitas terhadap perubahan bobot | ≥ 90% label tetap saat bobot diubah acak ±10% | Tercapai (99,1% pada 20.000 data referensi; 97,8% Konseling tetap) |
+| S2 | Setiap rekomendasi dapat dijelaskan | 100% hasil disertai faktor utama, rincian posisi per kriteria, dan saran | Tercapai di aplikasi (serta langkah TOPSIS di `/cara-perhitungan`) |
+| S3 | Aturan pengaman | Siswa berisiko tinggi selalu mendapat rujukan konseling | Tercapai (10% prediksi tertinggi, ambang ≥ 4,53) |
 | S4 | Kebergunaan | Skor rata-rata evaluasi pengguna (Google Form, skala 1–5) ≥ 4 | ⟦ISI setelah uji pengguna⟧ |
 
 ## 1.6 Rencana Proyek
@@ -101,9 +101,9 @@ Dalam proyek ini, **benefit** berarti nilai tinggi mendekatkan siswa ke solusi i
 | 1. Business Understanding | Merumuskan masalah, tujuan, kriteria, dan alternatif | Dokumen ini |
 | 2. Data Understanding | Memahami dataset Kaggle dan kuesioner riil | Kamus data, statistik deskriptif |
 | 3. Data Preparation | Sampling, encoding, pemetaan kuesioner → fitur, pembagian data | Dataset siap model |
-| 4. Modeling | Random Forest, pelatihan ulang, TOPSIS + aturan label | Model + matriks keputusan |
-| 5. Evaluation | Metrik regresi, perbandingan algoritma, sensitivitas bobot, keadilan | Laporan evaluasi |
-| 6. Deployment | Aplikasi Streamlit bilingual di Streamlit Community Cloud | Aplikasi daring + panduan |
+| 4. Modeling | Random Forest, perbandingan 5 algoritma, TOPSIS + aturan area dominan | Model + matriks keputusan |
+| 5. Evaluation | Metrik regresi, validasi keselarasan TOPSIS, sensitivitas bobot, keadilan per gender | Laporan evaluasi |
+| 6. Deployment | Aplikasi web Starlette (`web/app.py`): Analisis kelas, Analisis satu siswa, Cara perhitungan | Aplikasi lokal/daring + dokumentasi |
 
 
 [[PAGEBREAK]]
@@ -125,7 +125,7 @@ Proyek memakai dua sumber data dengan peran berbeda.
 | Ukuran asli | 1.000.000 baris × 20 kolom | ⟦ISI: jumlah respons⟧ baris × ±50 kolom |
 | Yang dipakai | Sampel acak 2% = **20.000 baris** (`random_state=42`) | Seluruh respons valid setelah pembersihan |
 | Populasi | Mahasiswa, usia 17–29 | Siswa SMA, usia ±15–18 |
-| Peran | Pralatih model; 10.000 baris menjadi populasi referensi TOPSIS | Pelatihan ulang dan pengujian model |
+| Peran | Pralatih (16.000 latih, 4.000 uji) dan populasi referensi pembanding (20.000 baris) | Pelatihan ulang dan pengujian model |
 | Kerahasiaan | Publik | **Rahasia**: tidak masuk repositori |
 
 Alasan dua sumber: data Kaggle besar dan lengkap sehingga cocok untuk membangun model awal, tetapi populasinya bukan siswa SMA. Data kuesioner sesuai populasi sasaran, tetapi jumlahnya kecil. Model dilatih lebih dulu pada Kaggle, lalu disesuaikan dengan data kuesioner.
@@ -194,21 +194,21 @@ Kuesioner (lampiran `context.pdf`) terdiri atas bagian berikut. Bentuk jawaban: 
 | **Psikologis** | gugup/cemas, sulit mengendalikan khawatir, konsentrasi (dibalik), pikiran terganggu, sulit menyelesaikan tugas | **target skor kecemasan** |
 | Pola makan | uang saku cukup, jajan, minuman manis/berkafein, makan saat tertekan, melewatkan makan | tekanan finansial (+ ekstra) |
 
-"Ekstra" berarti butir disimpan untuk analisis korelasi dan satu eksperimen model yang diperluas. Butir ini tidak dipakai model yang dideploy, karena model harus tetap sejajar dengan 11 fitur Kaggle.
+"Ekstra" berarti butir tetap berada di ekspor mentah untuk eksplorasi korelasi atau eksperimen perluasan (`S4_real_extended`), tetapi tidak dipakai oleh model yang dideploy agar tetap sejajar dengan 11 fitur Kaggle.
 
 ### 2.3.1 Statistik data kuesioner
 
-⟦ISI dari `app/models/real_summary.json` dan `app/reports/private/real_data_report.md` setelah pipeline dijalankan: jumlah respons, jumlah baris bersih, duplikat, *straight-lining*, sebaran gender, statistik tiap fitur, korelasi fitur dan butir ekstra dengan skor kecemasan.⟧
+⟦ISI dari `models/real_summary.json` dan `reports/private/real_data_report.md` setelah pipeline `--stage real` dijalankan: jumlah respons, jumlah baris bersih, duplikat, *straight-lining*, reliabilitas Cronbach's alpha, sebaran gender, dan metrik strategi terpilih.⟧
 
 ## 2.4 Kualitas Data
 
-| Dimensi | Kaggle | Kuesioner (pemeriksaan otomatis `spk/gform.py`) |
+| Dimensi | Kaggle | Kuesioner (pemeriksaan otomatis `spk/data/questionnaire.py` & `schema.py`) |
 |---|---|---|
-| Kelengkapan | 0 nilai hilang | nilai hilang per fitur dilaporkan; diisi median data latih |
+| Kelengkapan | 0 nilai hilang | baris dengan fitur kosong atau tidak valid **dibuang dan dilaporkan** (tidak diisi tebakan agar peringkat tidak bergeser diam-diam) |
 | Duplikat | 0 | baris jawaban identik dibuang |
-| Validitas | rentang wajar | nilai di luar rentang (mis. rapor > 100) dikosongkan; jawaban yang tidak dikenali dilaporkan |
-| Kesungguhan | – | *straight-lining* (semua Likert sama) dihitung |
-| Privasi | tidak ada data pribadi | kolom pribadi dibuang segera setelah usia dihitung |
+| Validitas | rentang wajar | nilai di luar rentang (mis. rapor > 100, tidur < 3 atau > 12 jam) dikosongkan dan barisnya dilewati; jawaban yang tidak dikenali dilaporkan |
+| Kesungguhan & reliabilitas | – | *straight-lining* (semua skala Likert sama) dan **Cronbach's alpha** per konstruk dihitung |
+| Privasi | tidak ada data pribadi | kolom pribadi (nama sekolah, tanggal lahir, stempel waktu, dll.) dibuang dan tidak pernah masuk tabel siswa |
 
 ## 2.5 Keterbatasan
 
@@ -231,110 +231,102 @@ Kuesioner (lampiran `context.pdf`) terdiri atas bagian berikut. Bentuk jawaban: 
 
 | # | Langkah | Data Kaggle | Data kuesioner | Kode |
 |---|---|---|---|---|
-| 1 | Sampling | 1 juta → 20.000 (2%), lalu 10.000 (50%) untuk RF | seluruh respons | `spk/data.py`, `spk/model.py::split` |
-| 2 | Seleksi atribut | 11 fitur + target; buang variabel hasil | petakan ±50 kolom ke *field* | `config.FEATURES`, `gform_mapping.json` |
-| 3 | Pembersihan | tidak ada nilai hilang/duplikat | duplikat, rentang, jawaban tak dikenal, data pribadi | `spk/gform.py` |
-| 4 | Encoding | `gender` → kode tetap | teks jawaban → angka | `data.encode_gender`, `gform.encode` |
-| 5 | Konstruksi fitur | – | 11 fitur skala Kaggle + target | `gform.derive` |
-| 6 | Imputasi | – | median data latih | `gform.impute` |
-| 7 | Pembagian data | 80% latih / 20% uji | 80% pengembangan / 20% *holdout* + CV 5-fold ×2 | `model.split`, `spk/retrain.py` |
+| 1 | Sampling | 1 juta → 20.000 (2%) | seluruh respons | `spk/data/repository.py` |
+| 2 | Seleksi atribut | 11 fitur + target; buang variabel hasil | petakan kolom ekspor ke 17+5 butir | `spk/criteria.py`, `questionnaire_mapping.json` |
+| 3 | Pembersihan | 0 nilai hilang/duplikat | duplikat, rentang, jawaban tak dikenal, data pribadi | `spk/data/questionnaire.py`, `schema.py` |
+| 4 | Encoding | `gender` → `0/1/2` | teks jawaban → angka | `spk/model.py::encode`, `questionnaire.py::parse` |
+| 5 | Konstruksi fitur | – | 11 fitur skala Kaggle + target | `questionnaire.py::derive` |
+| 6 | Penanganan nilai hilang | – | baris tidak lengkap dibuang & dilaporkan | `schema.py::validate` |
+| 7 | Pembagian data | 80% latih (16.000) / 20% uji (4.000) | 80% pengembangan / 20% *holdout* + CV 5-fold ×2 | `model.py::train`, `spk/retrain.py` |
 
 ## 3.2 Data Kaggle
 
 ### 3.2.1 Sampling
 
-Berkas 1 juta baris terlalu besar untuk Google Colab dan deployment, jadi diambil sampel acak **2% (20.000 baris)** dengan `random_state=42`. Sampel ini disimpan sebagai `app/data/dataset.csv`. Untuk melatih RF, diambil lagi **50% (10.000 baris)**.
+Berkas 1 juta baris terlalu besar untuk repositori dan uji cepat, sehingga diambil sampel acak **2% (20.000 baris)** dengan `random_state=42`. Sampel ini disimpan sebagai `data/synthetic/students_synthetic.csv` (hanya 11 fitur + `anxiety_score`, tanpa kolom kebocoran target) dan sekaligus dipakai sebagai populasi pembanding untuk *Analisis satu siswa*. Untuk contoh kelas di tampilan awal, `scripts/make_demo_class.py` mengambil **12 siswa** berusia 17–19 dari *holdout* (`data/demo/demo_class_DUMMY.csv`, ditandai `DUMMY`).
 
 ### 3.2.2 Seleksi atribut
 
-- **Target:** `anxiety_score`.
+- **Target:** `anxiety_score` (dipakai untuk melatih model dan memvalidasi peringkat; tidak pernah menjadi kriteria TOPSIS).
 - **Fitur (11):** `age`, `gender`, `study_hours_per_day`, `academic_performance`, `exam_pressure`, `stress_level`, `sleep_hours`, `physical_activity`, `financial_stress`, `family_expectation`, `burnout_score`.
 - **Dibuang:** `depression_score`, `mental_health_index`, `risk_level`, `dropout_risk` (variabel hasil → *leakage*); `social_support`, `screen_time`, `internet_usage` (korelasi ≈ 0); `academic_year` (tidak berlaku untuk SMA).
 
 ### 3.2.3 Encoding
 
-`gender` dikodekan dengan pemetaan tetap `Female=0, Male=1, Other=2`. Pemetaan ini sama dengan hasil `LabelEncoder` pada notebook (urutan alfabet). Pemetaan ditulis eksplisit di `config.GENDER_MAP` agar aplikasi tidak bergantung pada objek encoder yang tersimpan.
-
-Random Forest tidak memerlukan normalisasi fitur, sehingga fitur numerik dipakai apa adanya.
+`gender` dikodekan secara eksplisit di `spk/model.py::GENDER_CODES` dengan pemetaan tetap `Female=0, Male=1, Other=2` (urutan alfabet, konsisten dengan `LabelEncoder` di notebook). Random Forest tidak memerlukan normalisasi skala fitur, sehingga 10 fitur numerik dipakai apa adanya.
 
 ### 3.2.4 Pembagian data
 
-Dari 10.000 baris: **8.000 latih** dan **2.000 uji** (`test_size=0.2`, `random_state=42`). Rata-rata target pada data latih 3,00 dan pada data uji 3,07, jadi sebaran keduanya seimbang.
+Dari 20.000 baris: **16.000 latih (80%)** dan **4.000 uji/*holdout* (20%)** (`random_state=42`). Rata-rata target pada data latih **3,00** dan pada data uji **3,04**, sehingga sebarannya seimbang. ID baris *holdout* disimpan di `models/model_card.json` agar semua validasi hanya memakai siswa yang belum pernah dilihat model.
 
 ## 3.3 Data Kuesioner (Google Form)
 
 ### 3.3.1 Pencocokan kolom
 
-Ekspor Google Form memakai judul pertanyaan sebagai nama kolom. Pertanyaan grid tertulis sebagai `Judul grid [teks baris]`. Berkas `spk/gform_mapping.json` mencocokkan setiap *field* dengan potongan teks pertanyaan. Beberapa judul dipakai dua kali di formulir, misalnya "Rata-Rata Jam Belajar Per Hari" dan "Target pengumpulan tugas". Untuk kasus ini, sistem memilih kolom yang jawabannya paling banyak dapat dibaca oleh *parser* field tersebut. Skrip `scripts/inspect_gform.py` menampilkan hasil pencocokan sebelum pelatihan.
+Ekspor Google Form memakai judul pertanyaan sebagai nama kolom. Berkas `spk/data/questionnaire_mapping.json` mencocokkan setiap butir melalui aturan `contains` (tidak peka huruf besar/kecil dan spasi/tanda pisah). Dua judul yang muncul berulang kali (*Rata-Rata Jam Belajar Per Hari* dan *Target pengumpulan tugas*) dibedakan secara eksplisit dengan nomor kemunculan (`occurrence: 1` dan `2`). Skrip `scripts/inspect_questionnaire.py` memeriksa hasil pemetaan, kualitas data, dan reliabilitas sebelum pelatihan.
 
 ### 3.3.2 Pembersihan
 
-- **Data pribadi dibuang:** *timestamp*, tanggal lahir, nama sekolah, sumber informasi, nama teman, dan email. Pembuangan terjadi segera setelah usia dihitung. Setiap baris diberi ID anonim `R0001…`.
-- **Duplikat:** baris dengan jawaban identik dibuang.
-- **Rentang:** nilai rapor di luar 0–100 dan jam di luar rentang pertanyaan dikosongkan.
-- **Jawaban tak dikenal** dihitung dan dicontohkan di laporan privat agar pemetaan dapat diperbaiki.
-- ***Straight-lining***: jumlah baris dengan semua jawaban Likert sama dilaporkan.
+- **Data pribadi dibuang:** kolom seperti nama sekolah, sumber informasi, teman, stempel waktu, dan tanggal lahir tidak pernah disalin keluar dari `spk/data/questionnaire.py`; hanya angka hasil turunan yang masuk tabel siswa (`R0001…`).
+- **Duplikat:** baris dengan jawaban identik dibuang (`duplicates_removed`).
+- **Rentang:** nilai di luar batas wajar (`schema.py::validate`, mis. rapor di luar 0–100, tidur di luar 3–12 jam) dikosongkan.
+- **Jawaban tak dikenal** dicatat pada laporan konversi (`unparsed_answers`) dengan hingga 3 contoh nilai bermasalah.
+- ***Straight-lining* & reliabilitas:** jumlah baris yang menjawab seragam di seluruh skala Likert (`straight_lining_rows`) dan **Cronbach's alpha** tiap konstruk multi-butir (`stress_level`, `family_expectation`, `burnout_score`, `anxiety_score`) dihitung otomatis.
 
 ### 3.3.3 Encoding jawaban
 
 | Jenis jawaban | Contoh | Menjadi |
 |---|---|---|
-| Rentang jam | "Dibawah 30 menit", "1 jam 30 menit", "12 jam" | 0,25 · 1,5 · 12 |
-| Likert frekuensi | Tidak pernah … Sangat sering | 1 … 5 |
-| Likert persetujuan | Sangat tidak setuju … Sangat setuju | 1 … 5 |
-| Ordinal 4 tingkat | Tidak pernah / 1 kali / 2-3 kali / 4-5 kali | 1 … 4 |
+| Rentang jam | "Dibawah 30 menit", "1 jam 30 menit", "8" | 0,25 · 1,5 · 8 |
+| Likert frekuensi (`freq5`) | Tidak pernah … Sangat sering | 1 … 5 |
+| Likert persetujuan (`agree5`) | Sangat tidak setuju … Sangat setuju | 1 … 5 |
+| Ordinal 4 tingkat (`late_night4`, `insufficient4`, `late_tasks4`) | Tidak pernah / 1 kali / 2-3 kali / 4-5 kali | 1 … 4 |
 | Hari olahraga | 0 / 1-2 / 3-4 / 5-6 / 7 hari | 0 · 1,5 · 3,5 · 5,5 · 7 (titik tengah) |
-| Jenis kelamin | Laki-laki / Perempuan | Male / Female |
+| Jenis kelamin | Laki-laki / Perempuan / Other | Male / Female / Other |
 
-*Parser* juga menerima variasi penulisan: huruf besar/kecil, tanda pisah "–" atau "-", dan nomor urut di depan opsi.
+*Parser* menerima variasi penulisan huruf besar/kecil, tanda pisah "–" atau "-", serta nomor urut di depan opsi jawaban.
 
 ### 3.3.4 Konstruksi fitur (pemetaan ke skala Kaggle)
 
-Agar model Kaggle dapat dipakai dan dilatih ulang, jawaban kuesioner diubah ke rentang yang sama dengan fitur Kaggle. `unit(x)` berarti skala ordinal 1…n dipetakan ke 0…1.
+Agar model Kaggle dapat dipakai dan dilatih ulang, jawaban kuesioner diubah ke rentang fitur Kaggle (`unit(code) = (code − 1) / (levels − 1)` memetakan skor ordinal `1…n` ke `0…1`):
 
 | Fitur model | Rumus |
 |---|---|
-| age | ⌊(timestamp − tanggal lahir) / 365,25⌋ |
-| gender | jenis kelamin |
-| study_hours_per_day | jam belajar (jam) |
-| academic_performance | nilai rata-rata rapor |
-| exam_pressure | 1 + (tertekan ujian − 1) × 9/4 → 1–10 |
-| stress_level | 10 × rata-rata unit(tugas bersamaan, waktu tidak cukup, tugas terlambat, belajar larut malam) |
-| sleep_hours | durasi tidur (jam) |
-| physical_activity | hari olahraga per minggu |
-| financial_stress | 10 × (5 − uang saku cukup) / 4 (dibalik) |
-| family_expectation | 10 × rata-rata unit(takut mengecewakan orang tua, tuntutan nilai keluarga) |
-| burnout_score | 10 × rata-rata unit(sulit membagi waktu, kelelahan, kehilangan minat) |
-| **anxiety_score** (target) | [Σ(P − 1) untuk P01, P02, P04, P05 + (5 − P03)] / 2 → 0–10 |
+| `age` | `⌊(timestamp − tanggal lahir) / 365,25⌋` |
+| `gender` | jenis kelamin (`Female` / `Male` / `Other`) |
+| `study_hours_per_day` | jam belajar (jam, 0–14) |
+| `academic_performance` | nilai rata-rata rapor (0–100) |
+| `exam_pressure` | `1 + (tertekan ujian − 1) × 9/4` → 1–10 |
+| `stress_level` | `10 × rata-rata unit(tugas bersamaan, waktu tidak cukup, tugas terlambat, belajar larut malam)` → 0–10 |
+| `sleep_hours` | durasi tidur malam (jam, 3–12) |
+| `physical_activity` | hari olahraga per minggu (0–7) |
+| `financial_stress` | `10 × (5 − uang saku cukup) / 4` (dibalik) → 0–10 |
+| `family_expectation` | `10 × rata-rata unit(takut mengecewakan orang tua, tuntutan nilai keluarga)` → 0–10 |
+| `burnout_score` | `10 × rata-rata unit(sulit membagi waktu, kelelahan, kehilangan minat)` → 0–10 |
+| **`anxiety_score`** (target) | `[Σ(P − 1) untuk P01, P02, P04, P05 + (5 − P03)] / 2` → 0–10 |
 
-Lima butir Psikologis (P01–P05) hanya membentuk target dan **tidak pernah** menjadi fitur, sehingga tidak ada *label leakage*. Rumus diuji otomatis di `tests/test_gform.py`.
+Lima butir Psikologis (P01–P05) bersifat opsional untuk skrining rutin dan **tidak pernah** menjadi fitur prediktor, sehingga bebas *label leakage*.
 
-### 3.3.5 Imputasi
+### 3.3.5 Kebijakan nilai hilang & pembagian data riil
 
-Fitur yang kosong diisi median data kuesioner. Untuk gender, dipakai modus. Nilai median disimpan di metadata model (`impute_medians`), sehingga unggahan baru di aplikasi diisi dengan nilai yang sama persis. Baris tanpa target dibuang dari pelatihan.
+- Pada aplikasi (`spk/data/schema.py::validate`), baris dengan fitur kosong atau di luar rentang **dibuang dan dilaporkan**, bukan diisi median agar tidak menggeser peringkat siswa secara diam-diam.
+- Untuk pelatihan ulang pada data riil (`spk/retrain.py`), data berlabel dibagi **80% pengembangan dan 20% *holdout*** bila responden ≥ 30, lalu dijalankan *repeated k-fold cross-validation* (5 lipatan × 2 ulangan) untuk memilih strategi transfer terbaik.
 
-### 3.3.6 Pembagian data
-
-- **80% pengembangan dan 20% holdout** (`random_state=42`) bila respons ≥ 30.
-- Pada data pengembangan dijalankan ***repeated k-fold cross-validation*** (5 lipatan × 2 ulangan) untuk memilih strategi pelatihan ulang (Fase 4).
-- Model akhir dilatih ulang pada seluruh respons dengan strategi terpilih.
-
-⟦ISI dari laporan data riil: jumlah baris mentah → bersih, jumlah pengembangan/holdout, jumlah nilai yang diimputasi.⟧
+⟦ISI dari `reports/private/real_data_report.md`: jumlah baris mentah → bersih, jumlah pengembangan/holdout, duplikat, *straight-lining*.⟧
 
 ## 3.4 Penyiapan Data untuk TOPSIS
 
-Sesuai notebook (langkah 1–2), populasi TOPSIS adalah **10.000 siswa sampel RF** (50% dari 20.000, `random_state=42`). Setiap siswa diberi `rf_anxiety_score` hasil prediksi RF, lalu matriks keputusan dibentuk dari 8 kriteria: 7 fitur langsung ditambah `rf_anxiety_score`. Notebook memeriksa nilai hilang dan mengisinya dengan median; pada data Kaggle tidak ada nilai hilang.
-
-TOPSIS membutuhkan besaran populasi: norma vektor `√Σx²`, min/maks (untuk A+/A−), kuartil (untuk aturan label), dan persentil 80 Ci (ambang Konseling). Besaran ini dihitung saat pelatihan dan disimpan di metadata (`topsis_reference`), agar satu siswa pun dapat dinilai terhadap populasi yang sama. Distribusi Ci disimpan untuk setiap profil bobot dan setiap skenario sensitivitas (8 kriteria × 4 perubahan). Populasi referensi diambil dari data Kaggle, atau dari data riil bila respons ≥ 50. Hanya agregat yang disimpan, tidak ada baris individu.
+Setiap sumber data diseragamkan oleh `spk/data/repository.py` menjadi tabel siswa tervalidasi (`StudentData`). Untuk kelompok atau kelas yang diunggah, TOPSIS menghitung norma vektor (`√Σx²`), solusi ideal (`A+`/`A−`), kuartil (`Q1`/`Q3`), dan ambang Konseling langsung pada kelompok yang sedang diurutkan (tanpa pemotongan/kliping terhadap tabel min/maks lama). Untuk *Analisis satu siswa* (`pipeline.assess_one`), siswa baru digabungkan ke **20.000 siswa referensi** dan TOPSIS dijalankan utuh untuk semua baris.
 
 ## 3.5 Keluaran Fase
 
 | Berkas | Isi | Di repositori? |
 |---|---|---|
-| `app/data/dataset.csv` | 20.000 baris sampel Kaggle | ya |
-| `app/data/private/gform_raw.csv` | ekspor kuesioner mentah | **tidak** (gitignore) |
-| `app/data/sample_gform.csv` | 250 baris ekspor **sintetis** untuk uji dan demo | ya |
-| metadata model | `topsis_reference` (agregat), `impute_medians`, `gender_map` | ya |
+| `data/synthetic/students_synthetic.csv` | 20.000 baris sampel Kaggle (11 fitur + target) | ya |
+| `data/demo/demo_class_DUMMY.csv` | 12 baris contoh kelas dari *holdout* (usia 17–19) | ya |
+| `data/questionnaire/sample_export_SYNTHETIC.csv` | 250 baris ekspor kuesioner **sintetis** untuk uji | ya |
+| `data/questionnaire/private/` | ekspor kuesioner riil | **tidak** (gitignore) |
+| `models/model_card.json` | parameter model, metrik, `holdout_ids`, `safety_threshold` | ya |
 
 
 [[PAGEBREAK]]
@@ -350,202 +342,133 @@ TOPSIS membutuhkan besaran populasi: norma vektor `√Σx²`, min/maks (untuk A+
 
 | Modul | Teknik | Masukan | Keluaran |
 |---|---|---|---|
-| M1 — Prediksi (Data Mining) | Random Forest Regressor | 11 fitur siswa | `rf_anxiety_score` (0–10) |
-| M2 — Faktor dominan | *Gini feature importance* | model M1 | peringkat faktor |
-| M3 — Pelatihan ulang | 7 strategi transfer Kaggle → data riil | model M1 + data kuesioner | model aktif |
-| M4 — Keputusan (SPK) | TOPSIS + aturan label | 7 fitur + `rf_anxiety_score` | nilai preferensi Ci, peringkat, label 1 dari 5 penanganan |
+| M1 — Prediksi (Data Mining 1) | Random Forest Regressor (`spk/model.py`) | 11 fitur siswa | `predicted_anxiety` (0–10) |
+| M2 — Faktor dominan | *Gini feature importance* | model M1 | peringkat pengaruh fitur |
+| M3 — Pelatihan ulang | 7 strategi transfer Kaggle → data riil (`spk/retrain.py`) | model M1 + data kuesioner | model aktif + `real_summary.json` |
+| M4 — Keputusan (SPK) | TOPSIS + aturan area dominan (`spk/topsis.py`, `recommend.py`) | 7 fitur + `predicted_anxiety` | kedekatan `Ci`, peringkat, saran & rujukan |
+| M5 — Validasi (Data Mining 2) | Spearman ρ, *hit rate* 20% teratas, cek arah (`spk/validation.py`) | *holdout* tak terlihat model | bukti keselarasan peringkat vs skor terukur |
 
-Alur: **fitur siswa → RF → prediksi kecemasan → TOPSIS → prioritas (Ci) + label penanganan**. Prediksi RF menjadi salah satu kriteria TOPSIS. Di titik inilah Data Mining dan SPK terintegrasi.
+Alur: **fitur siswa → RF → prediksi kecemasan (C3) → TOPSIS (C1–C8) → peringkat prioritas (`Ci`) + saran area dominan**.
 
 ## 4.2 M1 — Random Forest Regressor
 
 ### 4.2.1 Alasan pemilihan
 
-Target (`anxiety_score`) kontinu, jadi masalahnya adalah **regresi**. Random Forest dipilih karena:
+Target (`anxiety_score`) kontinu pada skala 0–10, sehingga tugasnya adalah **regresi**. Random Forest dipilih karena:
 
-- Menangkap hubungan non-linear dan interaksi antarfaktor tanpa asumsi bentuk hubungan.
-- Tahan terhadap *outlier* dan skala fitur yang berbeda, tanpa normalisasi.
-- Menyediakan *feature importance* untuk penjelasan.
-- Cocok untuk jawaban kuesioner ordinal dan data berukuran kecil, dengan *bagging* yang mengurangi *overfitting*.
+- Menangkap hubungan non-linear dan interaksi antarfaktor tanpa asumsi bentuk fungsi.
+- Tahan terhadap *outlier* dan skala fitur yang berbeda, tanpa normalisasi praproses.
+- Menyediakan *feature importance* untuk menjelaskan kontribusi prediktor.
+- Cocok untuk data kuesioner ordinal dan mendukung perluasan pohon (*warm start*) saat data riil terkumpul.
 
 ### 4.2.2 Konfigurasi parameter
 
 | Parameter | Nilai | Alasan |
 |---|---|---|
-| `n_estimators` | 200 | cukup banyak pohon agar prediksi stabil; waktu latih ±0,3 detik |
-| `max_depth` | 10 | membatasi kedalaman agar tidak menghafal data latih |
+| `n_estimators` | 200 | cukup banyak pohon agar prediksi rata-rata stabil |
+| `max_depth` | 10 | membatasi kedalaman pohon agar tidak menghafal data latih |
 | `min_samples_split` | 2 | bawaan scikit-learn |
-| `min_samples_leaf` | 2 (3 untuk data riil) | daun minimal 2–3 sampel: mengurangi *overfitting* dan hafalan data pribadi |
-| `max_features` | `"sqrt"` | tiap pemisahan hanya melihat √11 ≈ 3 fitur, sehingga pohon lebih beragam |
+| `min_samples_leaf` | 2 (`3` untuk data riil) | daun minimal 2–3 sampel: mengurangi *overfitting* |
+| `max_features` | `"sqrt"` | tiap pemisahan hanya memeriksa √11 ≈ 3 fitur |
 | `random_state` | 42 | hasil dapat direproduksi |
 | `n_jobs` | −1 | memakai semua inti CPU |
 
-Model dilatih pada 8.000 baris latih Kaggle (Fase 3) dan disimpan sebagai `app/models/rf_anxiety_model.joblib`, dengan metadata di `rf_anxiety_model_metadata.json`.
+Model dilatih pada **16.000 baris latih** (80% dari 20.000 sampel sintetis) dan diuji pada **4.000 baris *holdout***. Hasilnya disimpan sebagai `models/rf_anxiety.joblib` beserta `models/model_card.json`.
 
 ### 4.2.3 Perbandingan dengan algoritma lain
 
-Semua algoritma dilatih pada data latih yang sama dengan validasi silang 5-fold, lalu diuji pada data uji yang sama (`scripts/train.py --stage compare`).
+Kelima kandidat dilatih pada 16.000 data latih dengan validasi silang 5-fold dan diuji pada 4.000 *holdout* yang sama (`scripts/train_model.py --stage compare` → `models/model_comparison.json`):
 
 | Algoritma | MAE CV | RMSE CV | R² CV | MAE uji | R² uji |
 |---|---|---|---|---|---|
-| Baseline rata-rata | 1,2238 | 1,5134 | −0,0010 | 1,2370 | −0,0024 |
-| Regresi linear | **0,7684** | **0,9549** | **0,6014** | **0,7548** | **0,6245** |
-| Decision Tree (kedalaman 10) | 0,8814 | 1,1127 | 0,4583 | 0,8672 | 0,4955 |
-| Gradient Boosting | 0,7728 | 0,9616 | 0,5958 | 0,7667 | 0,6155 |
-| **Random Forest (dipakai)** | 0,7790 | 0,9663 | 0,5918 | 0,7668 | 0,6136 |
+| Baseline rata-rata | 1,2233 | 1,5171 | −0,0001 | 1,2175 | −0,0008 |
+| Regresi linear | **0,7663** | **0,9551** | **0,6037** | 0,7600 | 0,6079 |
+| Decision Tree (kedalaman 10) | 0,8488 | 1,0707 | 0,5019 | 0,8212 | 0,5279 |
+| Gradient Boosting | 0,7690 | 0,9576 | 0,6016 | **0,7598** | **0,6087** |
+| **Random Forest (dipakai)** | 0,7734 | 0,9624 | 0,5976 | 0,7657 | 0,6014 |
 
-Pada data Kaggle, regresi linear sedikit lebih akurat. Selisih MAE-nya 0,01 poin pada skala 0–10. Hal ini wajar karena data Kaggle tampak sintetis dengan hubungan yang hampir linear. RF tetap dipakai karena:
-
-1. Kinerjanya setara, jauh lebih baik dari baseline dan dari pohon tunggal.
-2. Data kuesioner riil berbentuk ordinal dan tidak dijamin linear.
-3. Metode pelatihan ulang dengan *warm start* (M3) memerlukan model *ensemble* pohon.
+Pada data sintetis Kaggle, Regresi Linear dan Gradient Boosting hanya unggul tipis (~0,006 poin MAE pada skala 0–10). Random Forest dipertahankan karena selisihnya sangat kecil, konsisten dengan notebook kelompok, tahan terhadap pola non-linear pada data kuesioner riil, serta mendukung strategi *warm start* pada pelatihan ulang.
 
 ### 4.2.4 M2 — Faktor dominan
 
 | Peringkat | Fitur | *Importance* |
 |---|---|---|
-| 1 | stress_level | 0,4268 |
-| 2 | burnout_score | 0,3036 |
-| 3 | financial_stress | 0,0630 |
-| 4 | exam_pressure | 0,0493 |
-| 5 | family_expectation | 0,0386 |
-| 6 | study_hours_per_day | 0,0327 |
-| 7 | sleep_hours | 0,0273 |
-| 8 | physical_activity | 0,0228 |
-| 9 | academic_performance | 0,0211 |
-| 10 | age | 0,0113 |
-| 11 | gender | 0,0035 |
+| 1 | `stress_level` | 0,4509 |
+| 2 | `burnout_score` | 0,3087 |
+| 3 | `financial_stress` | 0,0632 |
+| 4 | `exam_pressure` | 0,0472 |
+| 5 | `family_expectation` | 0,0358 |
+| 6 | `study_hours_per_day` | 0,0279 |
+| 7 | `sleep_hours` | 0,0220 |
+| 8 | `physical_activity` | 0,0179 |
+| 9 | `academic_performance` | 0,0155 |
+| 10 | `age` | 0,0084 |
+| 11 | `gender` | 0,0024 |
 
-Tingkat stres dan kelelahan menyumbang 73% kepentingan, sejalan dengan korelasi di Fase 2. Gender hampir tidak berpengaruh (0,35%), sehingga risiko bias gender kecil (diperiksa di Fase 5).
+Tingkat stres dan kelelahan menyumbang 76% kepentingan model, sejalan dengan korelasi di Fase 2. Pengaruh gender hanya 0,24%, sehingga risiko bias gender kecil (diperiksa lebih lanjut di Fase 5).
 
 ## 4.3 M3 — Pelatihan Ulang dengan Data Riil
 
-Tujuannya adalah menyesuaikan model dari populasi mahasiswa (Kaggle) ke siswa SMA (kuesioner). Tujuh strategi dibandingkan (`spk/retrain.py`):
+Untuk menyesuaikan model dari mahasiswa (Kaggle) ke siswa SMA ketika data kuesioner riil tersedia, `spk/retrain.py` membandingkan tujuh strategi melalui *repeated k-fold CV*:
 
 | Kode | Strategi | Penjelasan |
 |---|---|---|
-| S0 | Kaggle saja | model M1 tanpa pelatihan ulang (pembanding) |
-| S1 | Data riil saja | RF baru hanya dari kuesioner (`min_samples_leaf=3`) |
-| S2 (w = 1, 10, 50) | Gabungan berbobot | 8.000 baris Kaggle + data riil; tiap baris riil diberi bobot w |
-| S3 (+200, +600) | *Warm start* | 200 pohon Kaggle dipertahankan, lalu ditambah 200 atau 600 pohon baru yang dilatih pada data riil |
-| S4 | Data riil diperluas | S1 ditambah butir ekstra kuesioner (media sosial, pertemanan, pola makan, dll.); hanya dilaporkan, tidak dideploy |
+| `S0_synthetic` | Model dasar apa adanya | model Kaggle tanpa pelatihan ulang (pembanding) |
+| `S1_real` | Data riil saja | RF baru hanya dari kuesioner (`min_samples_leaf=3`) |
+| `S2_combined_w1/w10/w50` | Gabungan berbobot | 16.000 baris latih sintetis + data riil dengan bobot baris riil 1, 10, atau 50 |
+| `S3_warm_200/600` | *Warm start* | 200 pohon sintetis dipertahankan, lalu ditambah 200 atau 600 pohon dari data riil |
+| `S4_real_extended` | Data riil diperluas | S1 ditambah butir ekstra kuesioner; hanya dilaporkan, tidak dideploy |
 
-Strategi dengan **MAE validasi silang terendah** di antara S0–S3 dipilih, lalu dilatih ulang pada seluruh respons. Hasilnya disimpan sebagai `rf_real_model.joblib`, dan aplikasi otomatis memakainya.
+Strategi terbaik (`S0`–`S3`, MAE CV terendah) dilatih ulang pada seluruh data riil lewat `scripts/train_model.py --stage real`. Saat ini aplikasi masih memakai model sintetis (`models/rf_anxiety.joblib`) karena belum ada data kuesioner riil.
 
-⟦ISI dari `reports/private/real_data_report.md`: tabel MAE/RMSE/R² CV dan holdout untuk S0–S4, strategi terpilih, *feature importance* model aktif.⟧
+⟦ISI dari `reports/private/real_data_report.md`: tabel perbandingan CV dan holdout `S0`–`S4` setelah data riil tersedia.⟧
 
-## 4.4 M4 — TOPSIS
+## 4.4 M4 — TOPSIS dan Aturan Saran
 
-TOPSIS (*Technique for Order Preference by Similarity to Ideal Solution*) menilai setiap alternatif berdasarkan jaraknya ke dua titik acuan: solusi ideal positif (A+) dan solusi ideal negatif (A−). Pada proyek ini **alternatif TOPSIS adalah siswa**. A+ adalah profil siswa **paling urgen**, sedangkan A− profil siswa **paling tidak urgen**. Siswa yang dekat ke A+ dan jauh dari A− mendapat prioritas penanganan lebih tinggi. Implementasi mengikuti notebook `code/EskulSPK2026_Week8_TOPSIS_fix.ipynb` (langkah 3–10) dan berada di `app/spk/topsis.py`.
+TOPSIS (*Technique for Order Preference by Similarity to Ideal Solution*) menilai setiap **siswa sebagai alternatif** berdasarkan jaraknya ke profil paling urgen (`A+`) dan profil paling aman (`A−`). Implementasi inti berada di `spk/topsis.py`, kriteria di `spk/criteria.py`, pembobotan di `spk/weights.py`, dan aturan tindakan di `spk/recommend.py`.
 
-### 4.4.1 Langkah
+### 4.4.1 Langkah TOPSIS
 
-1. **Matriks keputusan X** (langkah 4). Setiap siswa memiliki 8 nilai kriteria (Fase 1 §4).
-2. **Normalisasi vektor** (langkah 5): *rᵢⱼ = xᵢⱼ / √(Σᵢ xᵢⱼ²)*. Setiap kolom menjadi vektor satuan, sehingga kriteria berskala 0–100 (nilai rapor) sebanding dengan kriteria berskala 0–10.
-3. **Matriks ternormalisasi terbobot** (langkah 6): *vᵢⱼ = wⱼ · rᵢⱼ*.
-4. **Solusi ideal** (langkah 7):
-   - A+ⱼ = maks vᵢⱼ untuk kriteria *benefit*, min vᵢⱼ untuk *cost* (siswa paling urgen);
-   - A−ⱼ = min vᵢⱼ untuk *benefit*, maks vᵢⱼ untuk *cost* (siswa paling tidak urgen).
-5. **Jarak Euclidean** (langkah 8): *Dᵢ+ = √Σⱼ(vᵢⱼ − A+ⱼ)²* dan *Dᵢ− = √Σⱼ(vᵢⱼ − A−ⱼ)²*.
-6. **Nilai preferensi** (langkah 9): *Cᵢ = Dᵢ− / (Dᵢ+ + Dᵢ−)*, dengan 0 ≤ Cᵢ ≤ 1. Ci tinggi berarti siswa dekat ke A+ dan perlu ditangani lebih dulu. Siswa diurutkan dengan `rank(method="dense")` dari Ci tertinggi.
-7. **Label penanganan** (langkah 10), diperiksa berurutan; label = syarat pertama yang terpenuhi:
+1. **Matriks keputusan `X`**: baris = siswa dalam kelompok yang diurutkan, kolom = 8 kriteria (`C1` jam belajar [benefit], `C2` nilai rapor [cost], `C3` prediksi kecemasan RF [benefit], `C4` jam tidur [cost], `C5` hari olahraga [cost], `C6` tekanan finansial [benefit], `C7` ekspektasi keluarga [benefit], `C8` *burnout* [benefit]).
+2. **Normalisasi vektor:** `rᵢⱼ = xᵢⱼ / √(Σᵢ xᵢⱼ²)`. Kolom bernilai 0 semua diabaikan dan dicatat sebagai peringatan.
+3. **Matriks ternormalisasi terbobot:** `vᵢⱼ = wⱼ · rᵢⱼ`, dengan `Σwⱼ = 1`.
+4. **Solusi ideal dari kelompok:** `A+ⱼ = maks vᵢⱼ` (benefit) atau `min vᵢⱼ` (cost); `A−ⱼ` kebalikannya.
+5. **Jarak Euclidean:** `Dᵢ+ = √Σⱼ(vᵢⱼ − A+ⱼ)²` dan `Dᵢ− = √Σⱼ(vᵢⱼ − A−ⱼ)²`.
+6. **Kedekatan:** `Cᵢ = Dᵢ− / (Dᵢ+ + Dᵢ−)` (atau `0,5` bila semua siswa identik). Peringkat diurutkan dari `Cᵢ` terbesar; skor ditampilkan sebagai `100 × Cᵢ`.
+7. **Aturan saran (`spk/recommend.py`):**
+   - **Konseling:** `Cᵢ` termasuk 20% teratas di kelompok (dapat diatur sebagai batas prioritas Tinggi).
+   - **Area dominan:** selain itu, cek area tindakan (`Olahraga`: hari olahraga < Q1; `Belajar`: jam belajar > Q3 atau nilai rapor < Q1; `Tidur`: jam tidur < Q1). Bila lebih dari satu terpenuhi, pilih area dengan tingkat keparahan terjauh ke ekor buruk (`(Q1 − x)/(Q1 − min)` atau `(x − Q3)/(maks − Q3)`); area lain yang terpenuhi ikut dicantumkan sebagai area tambahan.
+   - **Chill/Healing:** bila tidak ada area lemah yang terpenuhi.
+8. **Aturan pengaman rujukan:** bila prediksi kecemasan ≥ **4,53** (persentil ke-90 prediksi pada 20.000 data referensi), saran selalu menjadi **Konseling + rujukan profesional**, apa pun peringkatnya.
 
-| Urutan | Syarat | Label | Arti |
-|---|---|---|---|
-| 1 | Ci ≥ persentil 80 populasi (20% teratas) | **Konseling** | Ci tertinggi, butuh konseling segera |
-| 2 | aktivitas fisik < Q1 | **Olahraga** | aktivitas fisik adalah masalah utama |
-| 3 | jam belajar > Q3 **atau** nilai rapor < Q1 | **Belajar** | ketidakseimbangan belajar terdeteksi |
-| 4 | jam tidur < Q1 | **Tidur** | kurang tidur adalah masalah utama |
-| 5 | tidak ada syarat di atas | **Chill/Healing** | prioritas rendah, *wellness* umum |
+### 4.4.2 Satu siswa & profil bobot
 
-8. **Aturan pengaman** (tambahan aplikasi): bila prediksi kecemasan ≥ persentil 90 populasi referensi, konseling dan rujukan selalu ditampilkan, apa pun labelnya.
+- **Analisis satu siswa (`pipeline.assess_one`):** siswa baru digabungkan ke **20.000 siswa referensi** dan TOPSIS dijalankan utuh tanpa pemotongan/kliping ke tabel statis, sehingga hasilnya konsisten dengan rumus buku teks dan bebas distorsi kliping.
+- **Empat sumber bobot (`spk/weights.py`):**
 
-Pembagian peran: **TOPSIS menentukan urutan prioritas dan kelompok Konseling**. Label lain ditentukan oleh area lemah siswa berdasarkan kuartil populasi, sehingga rekomendasi menyasar masalah yang paling menonjol.
+| Profil | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | Keterangan |
+|---|---|---|---|---|---|---|---|---|---|
+| **Sama rata** (bawaan) | 0,125 | 0,125 | 0,125 | 0,125 | 0,125 | 0,125 | 0,125 | 0,125 | bobot notebook; netral sebelum ada penilaian pakar |
+| **Penilaian pakar** | – | – | – | – | – | – | – | – | rata-rata skor 1–5 guru BK/psikolog (`data/weights/expert_ratings.csv`) |
+| **Berdasarkan data** | 0,082 | 0,015 | 0,299 | 0,081 | 0,033 | 0,139 | 0,087 | 0,263 | sebanding dengan `|Spearman ρ|` terhadap skor terukur (pada separuh holdout) |
+| **Atur sendiri** | ≥ 0 | ≥ 0 | ≥ 0 | ≥ 0 | ≥ 0 | ≥ 0 | ≥ 0 | ≥ 0 | disesuaikan pengguna dan dinormalkan ke jumlah 1 |
 
-### 4.4.2 Populasi referensi
+### 4.4.3 Contoh hasil (kelas contoh & populasi 20.000 siswa)
 
-Notebook menghitung TOPSIS untuk satu populasi sekaligus: 10.000 siswa sampel RF (Fase 3). Norma vektor, A+/A−, ambang persentil 80, dan kuartil semuanya bergantung pada populasi itu. Satu siswa baru tidak memiliki populasi, sehingga aplikasi menyimpan besaran tersebut sebagai **populasi referensi** di metadata model (`topsis_reference`):
+Pada kelas contoh 12 siswa (`data/demo/demo_class_DUMMY.csv`, bobot sama rata):
 
-| Kriteria | √Σx² | min | maks | Q1 | Q3 |
-|---|---|---|---|---|---|
-| Jam belajar | 540,43 | 0,00 | 13,23 | 3,73 | 6,34 |
-| Nilai rapor | 7.127,19 | 48,37 | 92,89 | 67,15 | 74,92 |
-| Prediksi kecemasan (RF) | 322,08 | 0,37 | 7,09 | 2,17 | 3,81 |
-| Jam tidur | 666,58 | 3,00 | 10,00 | 5,48 | 7,54 |
-| Aktivitas fisik | 335,89 | 0,00 | 7,00 | 1,99 | 4,04 |
-| Tekanan finansial | 536,92 | 0,00 | 10,00 | 3,60 | 6,35 |
-| Ekspektasi keluarga | 629,83 | 0,00 | 10,00 | 4,68 | 7,32 |
-| *Burnout* | 246,72 | 0,00 | 9,85 | 0,14 | 2,93 |
-
-Siswa baru dinormalisasi dengan norma referensi. Nilainya lebih dulu dipotong ke rentang [min, maks] referensi, sehingga tidak ada siswa yang "melewati" solusi ideal. Untuk siswa yang termasuk populasi referensi, hasilnya **identik** dengan notebook. Dengan cara ini, hasil satu siswa juga tidak bergantung pada siapa saja yang ikut diunggah, yang merupakan kelemahan umum TOPSIS (*rank reversal*). Saat mengunggah banyak siswa, pengguna dapat mematikan opsi referensi agar berkas tersebut dihitung sebagai populasinya sendiri, persis seperti notebook.
-
-### 4.4.3 Profil bobot
-
-| Kriteria | A — sama rata (notebook) | B — berbasis domain | C — entropi (objektif) |
-|---|---|---|---|
-| Jam belajar | 0,125 | 0,08 | 0,089 |
-| Nilai rapor | 0,125 | 0,05 | 0,003 |
-| Prediksi kecemasan (RF) | 0,125 | 0,25 | 0,082 |
-| Jam tidur | 0,125 | 0,15 | 0,028 |
-| Aktivitas fisik | 0,125 | 0,07 | 0,141 |
-| Tekanan finansial | 0,125 | 0,10 | 0,093 |
-| Ekspektasi keluarga | 0,125 | 0,10 | 0,058 |
-| *Burnout* | 0,125 | 0,20 | 0,506 |
-
-- **A — sama rata.** Bobot notebook (langkah 3): setiap kriteria 1/8. Menjadi bawaan aplikasi.
-- **B — berbasis domain.** Penilaian tim: prediksi kecemasan adalah kondisi yang disaring sehingga bobotnya terbesar; *burnout* dan kurang tidur paling dekat kaitannya dengan kecemasan; nilai rapor paling kecil karena bisa rendah karena banyak sebab lain.
-- **C — entropi.** Bobot objektif dari sebaran data referensi: *pᵢⱼ = xᵢⱼ / Σᵢxᵢⱼ*, *Eⱼ = −(1/ln m) Σᵢ pᵢⱼ ln pᵢⱼ*, *wⱼ = (1 − Eⱼ) / Σ(1 − Eₖ)*. Kriteria yang sebarannya paling tidak merata mendapat bobot terbesar. *Burnout* memiliki banyak nilai nol dan ekor panjang, sehingga bobotnya 0,51; nilai rapor hampir seragam (48–93) sehingga bobotnya hampir nol.
-
-### 4.4.4 Contoh perhitungan (siswa STU01115, profil A)
-
-Siswa berusia 22 tahun. Nilai Ci siswa ini (0,361205) sama dengan keluaran notebook langkah 9 untuk baris indeks 1114.
-
-| Kriteria | Jenis | x | r = x/√Σx² | v = 0,125·r | A+ | A− |
-|---|---|---|---|---|---|---|
-| Jam belajar | benefit | 4,072 | 0,007535 | 0,000942 | 0,003059 | 0,000000 |
-| Nilai rapor | cost | 73,538 | 0,010318 | 0,001290 | 0,000848 | 0,001629 |
-| Prediksi kecemasan | benefit | 3,323 | 0,010316 | 0,001289 | 0,002752 | 0,000142 |
-| Jam tidur | cost | 5,243 | 0,007865 | 0,000983 | 0,000563 | 0,001875 |
-| Aktivitas fisik | cost | 3,267 | 0,009727 | 0,001216 | 0,000000 | 0,002605 |
-| Tekanan finansial | benefit | 5,367 | 0,009996 | 0,001250 | 0,002328 | 0,000000 |
-| Ekspektasi keluarga | benefit | 6,532 | 0,010371 | 0,001296 | 0,001985 | 0,000000 |
-| *Burnout* | benefit | 1,545 | 0,006264 | 0,000783 | 0,004993 | 0,000000 |
-
-Contoh jam belajar: r = 4,072 / 540,43 = 0,007535, lalu v = 0,125 × 0,007535 = 0,000942.
-
-- **D+** = √Σ(v − A+)² = **0,005276**. Penyumbang terbesar adalah *burnout* (0,000783 vs A+ 0,004993): *burnout* siswa ini rendah, sehingga ia jauh dari profil paling urgen.
-- **D−** = √Σ(v − A−)² = **0,002983**.
-- **Ci** = 0,002983 / (0,005276 + 0,002983) = **0,361**, lebih tinggi dari 48% siswa referensi.
-
-Label: Ci 0,361 < ambang Konseling 0,458 → bukan Konseling. Aktivitas fisik 3,27 ≥ Q1 1,99 → bukan Olahraga. Jam belajar 4,07 ≤ Q3 6,34 dan nilai 73,5 ≥ Q1 67,2 → bukan Belajar. Jam tidur 5,24 < Q1 5,48 → **Tidur**.
-
-Penjelasan yang dihasilkan aplikasi: *"Ci di bawah ambang 20% teratas (0,458); syarat pertama yang terpenuhi adalah kurang tidur, sehingga label = Tidur."* Uji sensitivitas per siswa: label tidak berubah pada 32 dari 32 skenario, dan persentil Ci hanya bergerak antara 46 dan 50.
-
-Sebagai pembanding, siswa paling urgen (STU15428) memiliki D+ = 0,001191, D− = 0,006890, dan **Ci = 0,853** (peringkat 1, sama dengan notebook). Ia mendapat label **Konseling**, dan syarat Olahraga, Belajar, serta Tidur juga terpenuhi. Semua syarat itu ditampilkan di aplikasi sebagai "area lain yang juga perlu perhatian".
-
-### 4.4.5 Hasil pada populasi referensi (10.000 siswa)
-
-| Label | Profil A (notebook) | Profil B | Profil C |
-|---|---|---|---|
-| Konseling | 2.000 | 2.000 | 2.000 |
-| Olahraga | 1.724 | 1.874 | 1.897 |
-| Belajar | 2.774 | 2.734 | 2.747 |
-| Tidur | 814 | 764 | 743 |
-| Chill/Healing | 2.688 | 2.628 | 2.613 |
-| Ambang Konseling (Ci persentil 80) | 0,458 | 0,419 | 0,345 |
-
-Profil A mereproduksi hitungan notebook persis. Konseling selalu 20% karena ditentukan oleh persentil Ci. Yang berubah antarprofil adalah **siapa** yang masuk 20% teratas. Siswa yang keluar dari kelompok itu berpindah ke label berbasis kuartil, sehingga jumlah Olahraga, Belajar, Tidur, dan Chill/Healing ikut bergeser sedikit.
-
-Korelasi Ci dengan kriteria (profil A): *burnout* 0,91, prediksi kecemasan 0,91, jam belajar 0,45, tekanan finansial 0,43, ekspektasi keluarga 0,31, nilai rapor 0,11, jam tidur −0,32, aktivitas fisik −0,35. Arahnya sesuai jenis kriteria: kriteria *cost* berkorelasi negatif.
+- Peringkat 1 adalah **DUMMY-04** (`D+ = 0,0188`, `D− = 0,1271`, **`Cᵢ = 0,8712`**, skor `87,1`, prediksi `5,89` ≥ `4,53`) → **Konseling + rujukan profesional** (area lain: Tidur, Belajar).
+- Peringkat 12 adalah **DUMMY-01** (`Cᵢ = 0,2101`, prediksi `1,13`) → **Chill/Healing**.
+- Pada seluruh **20.000 data referensi** (bobot sama rata, ambang Konseling `Cᵢ ≥ 0,455`): `Chill/Healing` **5.455**, `Belajar` **5.048**, `Olahraga` **2.873**, `Tidur` **2.557**, `Konseling` **2.067**, dan `Konseling + rujukan profesional` **2.000** (tepat 10%).
 
 ## 4.5 Keluaran Fase
 
 | Berkas | Isi |
 |---|---|
-| `app/models/rf_anxiety_model.joblib` + metadata | model dasar (Kaggle), metrik, populasi referensi TOPSIS (`topsis_reference`) |
-| `app/models/model_comparison.json` | perbandingan 5 algoritma |
-| `app/models/rf_real_model.joblib` + metadata + `real_summary.json` | model aktif setelah data riil (agregat saja) |
-| `app/spk/topsis.py`, `config.py` | implementasi TOPSIS, aturan label, dan profil bobot |
+| `models/rf_anxiety.joblib` + `models/model_card.json` | model dasar (16.000 latih / 4.000 *holdout*), metrik, `holdout_ids`, ambang rujukan (`4,53`) |
+| `models/model_comparison.json` | hasil perbandingan 5 algoritma pada 16.000 latih / 4.000 *holdout* |
+| `spk/topsis.py`, `weights.py`, `recommend.py`, `pipeline.py` | implementasi TOPSIS murni, profil bobot, aturan area dominan, dan alur evaluasi |
+| `spk/retrain.py` | pipeline perbandingan 7 strategi transfer untuk data kuesioner riil (siap pakai) |
 
 
 [[PAGEBREAK]]
@@ -561,139 +484,123 @@ Korelasi Ci dengan kriteria (profil A): *burnout* 0,91, prediksi kecemasan 0,91,
 
 | Lapis | Pertanyaan | Metode |
 |---|---|---|
-| Teknis (Data Mining) | Seberapa akurat prediksi skor kecemasan? | MAE, MSE, RMSE, R², perbandingan algoritma, analisis galat |
-| Keputusan (SPK) | Apakah rekomendasi stabil dan masuk akal? | Uji sensitivitas bobot, perbandingan profil, contoh kasus |
-| Etika | Apakah hasil adil antar kelompok? | MAE dan sebaran rekomendasi per gender |
-| Bisnis | Apakah tujuan Fase 1 tercapai? | Kriteria keberhasilan, evaluasi pengguna |
+| Teknis (Data Mining 1) | Seberapa akurat prediksi skor kecemasan? | MAE, MSE, RMSE, R², validasi silang 5-fold, perbandingan 5 algoritma |
+| Keputusan (SPK + DM 2) | Apakah peringkat TOPSIS selaras dengan kecemasan terukur dan stabil? | Korelasi Spearman ρ, *hit rate* 20% teratas, cek arah kriteria, uji sensitivitas ±10%/±20% |
+| Etika (*Fairness*) | Apakah galat prediksi dan sebaran saran adil antar gender? | MAE/RMSE dan distribusi saran per kelompok gender |
+| Bisnis | Apakah tujuan Fase 1 tercapai? | Kriteria keberhasilan D1–D4 dan S1–S4 |
 
 ## 5.2 Metrik Regresi
 
-Masalahnya regresi, jadi metrik yang dipakai:
+### 5.2.1 Model dasar (Kaggle), 4.000 data *holdout* (16.000 data latih)
 
-| Metrik | Rumus | Arti |
-|---|---|---|
-| MAE | (1/n) Σ \|y − ŷ\| | rata-rata selisih absolut, dalam satuan skor (0–10) |
-| MSE | (1/n) Σ (y − ŷ)² | menghukum kesalahan besar |
-| RMSE | √MSE | seperti MSE, dalam satuan skor |
-| R² | 1 − SS_res / SS_tot | porsi variasi target yang dijelaskan model |
+| Model | MAE CV (5-fold) | MAE uji | RMSE uji | R² uji |
+|---|---|---|---|---|
+| Baseline rata-rata | 1,2233 ± 0,0087 | 1,2175 | 1,5089 | −0,0008 |
+| **Random Forest (dipakai)** | **0,7734 ± 0,0048** | **0,7657** | **0,9523** | **0,6014** |
 
-### 5.2.1 Model dasar (Kaggle), data uji 2.000 baris
+Rata-rata prediksi meleset ±0,77 poin pada skala 0–10 dan menjelaskan 60,1% variasi skor kecemasan pada 4.000 siswa yang belum pernah dilihat model.
 
-| MAE | MSE | RMSE | R² |
-|---|---|---|---|
-| **0,7668** | 0,9112 | 0,9546 | **0,6136** |
+### 5.2.2 Analisis galat & perbandingan algoritma
 
-Rata-rata prediksi meleset ±0,77 poin pada skala 0–10, dan model menjelaskan 61% variasi skor kecemasan. Hasil ini sama persis dengan notebook Colab, yang diverifikasi otomatis di `tests/test_topsis.py`.
+- Rentang prediksi model sintetis berada di `0,30–7,26` dibanding rentang aktual `0,00–9,11` (rata-rata prediksi antar pohon menarik nilai ekstrem ke tengah). Karena itu aturan pengaman memakai **persentil ke-90** (`4,53`) dari distribusi prediksi referensi.
+- Perbandingan lengkap 5 algoritma tersedia di `models/model_comparison.json` dan halaman `/cara-perhitungan` (Fase 4 §2.3): Regresi Linear (`MAE uji 0,7600`) dan Gradient Boosting (`MAE uji 0,7598`) selisih ≤ 0,006 poin dari Random Forest (`0,7657`), sedangkan Decision Tree tunggal (`0,8212`) dan baseline rata-rata (`1,2175`) jauh lebih tinggi galatnya.
 
-### 5.2.2 Analisis galat
-
-- Grafik aktual vs prediksi (halaman Analisis) menunjukkan titik mengikuti garis diagonal. Prediksi untuk skor ekstrem cenderung **ditarik ke tengah**: rentang prediksi 0,37–7,09, sedangkan rentang aktual 0–9,11. Ini sifat umum Random Forest, yang merata-ratakan pohon.
-- Konsekuensinya, siswa dengan kecemasan sangat tinggi dapat terprediksi lebih rendah dari sebenarnya. Karena itu aturan pengaman memakai **persentil** (10% prediksi tertinggi), bukan ambang absolut.
-
-### 5.2.3 Perbandingan algoritma
-
-Lihat Fase 4 §2.3. RF setara dengan regresi linear dan gradient boosting (selisih MAE ≤ 0,012), jauh lebih baik dari baseline (MAE 1,237) dan pohon tunggal (MAE 0,867).
-
-### 5.2.4 Pelatihan ulang dan pengujian pada data riil
+### 5.2.3 Pelatihan ulang pada data riil (siap pakai)
 
 | Uji | Data | Hasil |
 |---|---|---|
-| Pemilihan strategi | CV 5-fold × 2 pada 80% data kuesioner | ⟦ISI: MAE CV per strategi⟧ |
-| *Holdout* | 20% data kuesioner yang tidak dipakai memilih | ⟦ISI: MAE/RMSE/R² model terpilih vs model Kaggle (S0)⟧ |
-| Data baru | respons yang masuk setelah pelatihan (`scripts/evaluate.py` atau unggah di aplikasi) | ⟦ISI⟧ |
+| Pemilihan strategi (`spk/retrain.py`) | *Repeated 5-fold CV* pada 80% data kuesioner | ⟦ISI setelah `scripts/train_model.py --stage real`⟧ |
+| *Holdout* riil | 20% data kuesioner yang tidak dipakai memilih | ⟦ISI: MAE/RMSE/R² strategi terpilih vs S0⟧ |
+| Data baru (`scripts/evaluate_model.py` / unggahan) | respons berlabel berikutnya | ⟦ISI⟧ |
 
-Kriteria D4 (Fase 1) tercapai bila MAE model terpilih lebih rendah dari S0 pada *holdout*.
+## 5.3 Evaluasi Modul Keputusan (TOPSIS & Validasi Data Mining)
 
-## 5.3 Evaluasi Modul Keputusan (TOPSIS)
+### 5.3.1 Kesesuaian hitung tangan & validasi peringkat (`spk/validation.py`)
 
-### 5.3.1 Kesesuaian dengan notebook
+- **Uji hitung tangan (`tests/test_topsis.py`, `docs/hand-calculation.md`):** memverifikasi contoh 4 siswa (A–D) hingga 4 angka desimal, kasus khusus kolom nol, siswa identik (`Cᵢ = 0,5`), serta pemeringkatan berimbang (*dense rank* untuk nilai seri).
+- **Keselarasan dengan kecemasan terukur (separuh *holdout*, `n = 2.000`):**
 
-Uji otomatis `tests/test_topsis.py` memastikan aplikasi mereproduksi keluaran notebook Minggu 8: Ci lima baris pertama (mis. 0,319774 dan 0,361205), siswa paling urgen (indeks 15427, Ci 0,852575), nilai A+/A−, dan jumlah label (Belajar 2.774, Chill/Healing 2.688, Konseling 2.000, Olahraga 1.724, Tidur 814). Uji tambahan memeriksa contoh hitung tangan: siswa yang sama dengan A+ mendapat Ci = 1, sama dengan A− mendapat Ci = 0, dan tepat di tengah mendapat Ci = 0,5. Satu siswa yang dinilai sendiri juga harus mendapat Ci dan label yang sama dengan saat dinilai bersama populasinya.
+| Profil bobot | Korelasi Spearman ρ vs kecemasan terukur | Tertangkap di 20% teratas (*top-20% hit*) |
+|---|---|---|
+| Sama rata (bawaan) | **0,707** | **61,0%** |
+| Berdasarkan data (`∝ \|ρ\|`) | **0,737** | **59,0%** |
 
-### 5.3.2 Sensitivitas bobot (langkah 13 notebook)
+- **Pemeriksaan arah kriteria (`n = 4.000` *holdout*):**
 
-Notebook merencanakan langkah 13 (*sensitivity analysis*, variasi bobot) tetapi belum mengimplementasikannya. Aplikasi melengkapinya dengan tiga uji.
-
-**Per kriteria.** Bobot satu kriteria diubah −20%, −10%, +10%, dan +20%, lalu bobot lain dinormalkan ulang agar Σw = 1. Yang dihitung adalah porsi siswa (dari 10.000) yang labelnya berubah. Ambang Konseling juga dihitung ulang dengan bobot yang sama.
-
-| Kriteria (profil A) | −20% | −10% | +10% | +20% |
+| Kode | Kriteria | Arah diasumsikan | Spearman ρ | Hasil |
 |---|---|---|---|---|
-| Jam belajar | 1,3% | 0,8% | 0,7% | 1,6% |
-| Nilai rapor | 0,1% | 0,0% | 0,1% | 0,1% |
-| Prediksi kecemasan | 0,5% | 0,3% | 0,3% | 0,5% |
-| Jam tidur | 0,4% | 0,2% | 0,2% | 0,4% |
-| Aktivitas fisik | 1,7% | 0,8% | 0,8% | 1,7% |
-| Tekanan finansial | 1,2% | 0,6% | 0,7% | 1,3% |
-| Ekspektasi keluarga | 0,9% | 0,5% | 0,5% | 1,0% |
-| *Burnout* | 1,9% | 0,9% | 0,9% | 1,5% |
+| C1 | Jam belajar per hari | `+` (benefit) | +0,237 | sesuai |
+| C2 | Nilai rata-rata rapor | `−` (cost) | +0,052 | **lemah** |
+| C3 | Prediksi kecemasan (RF) | `+` (benefit) | +0,764 | sesuai |
+| C4 | Jam tidur per malam | `−` (cost) | −0,206 | sesuai |
+| C5 | Hari olahraga per minggu | `−` (cost) | −0,104 | sesuai |
+| C6 | Tekanan finansial | `+` (benefit) | +0,349 | sesuai |
+| C7 | Ekspektasi keluarga | `+` (benefit) | +0,243 | sesuai |
+| C8 | Kelelahan (*burnout*) | `+` (benefit) | +0,675 | sesuai |
 
-Perubahan ±10% pada satu bobot mengubah paling banyak 0,9% label. Kriteria paling sensitif adalah *burnout* dan aktivitas fisik, karena sebarannya paling lebar sehingga paling menentukan jarak ke A+ dan A−.
+Tujuh dari delapan kriteria sejalan dengan jenis benefit/cost-nya. C2 (nilai rapor) berasosiasi lemah (`|ρ| < 0,10`) pada data sintetis, namun arah `cost` tetap dipertahankan karena aturan intervensi Belajar bergantung padanya; hal ini dilaporkan terbuka pada halaman `/cara-perhitungan`.
 
-**Acak menyeluruh.** Semua bobot dikalikan faktor acak U(1 − p, 1 + p) sebanyak 100 kali, lalu populasi dinilai ulang. Tiga ukuran dicatat: porsi label yang tetap, porsi kelompok Konseling awal yang tetap Konseling, dan korelasi peringkat Spearman antara Ci awal dan Ci baru.
+### 5.3.2 Sensitivitas dan stabilitas bobot (`spk/sensitivity.py`)
 
-| Profil | p | Label tetap | Kelompok Konseling tetap | Spearman ρ | Iterasi terburuk (label) |
-|---|---|---|---|---|---|
-| A | ±10% | **99,1%** | 97,7% | 0,9987 | 98,2% |
-| A | ±20% | 98,2% | 95,5% | 0,9946 | 95,8% |
-| B | ±10% | 99,7% | 99,2% | 0,9997 | 99,2% |
-| B | ±20% | 99,3% | 98,2% | 0,9989 | 98,3% |
-| C | ±10% | 99,9% | 99,8% | 0,9998 | 99,7% |
-| C | ±20% | 99,8% | 99,6% | 0,9993 | 99,3% |
+Diuji pada seluruh **20.000 siswa data referensi** dengan bobot sama rata:
 
-Semua profil memenuhi kriteria S1 (≥ 90% label tetap pada ±10%). Stabilitas tinggi ini wajar karena hanya label Konseling yang bergantung pada bobot, sedangkan label lain memakai kuartil kriteria. Profil A paling "peka" karena semua kriteria berbobot sama, sehingga lebih banyak siswa berada di dekat ambang Konseling. Profil C paling stabil karena didominasi satu kriteria (*burnout*).
+**Gangguan acak serentak (`100×`, `U(1 − p, 1 + p)`):**
 
-**Per siswa.** Halaman Rekomendasi menampilkan tabel 8 kriteria × 4 perubahan untuk siswa yang sedang dinilai, berisi label dan persentil Ci tiap skenario. Sel yang labelnya berubah diwarnai. Siswa yang labelnya berubah berarti berada di dekat ambang Konseling, dan aplikasi menyarankan peninjauan manual.
+| Gangguan | Label saran tetap | Minimum tetap | Kelompok Konseling tetap | Spearman ρ |
+|---|---|---|---|---|
+| **±10%** | **99,1%** | 98,2% | 97,8% | 0,9987 |
+| **±20%** | **98,3%** | 95,9% | 95,7% | 0,9946 |
 
-### 5.3.3 Perbandingan profil
+**Pergeseran per satu kriteria (`%` siswa yang label sarannya berubah):**
 
-| Pasangan profil | Spearman ρ peringkat | Kelompok Konseling yang sama | Label sama |
-|---|---|---|---|
-| A vs B | 0,961 | 89,0% | 95,6% |
-| A vs C | 0,941 | 82,8% | 93,1% |
-| B vs C | 0,967 | 90,1% | 96,0% |
+| Kriteria | −20% | −10% | +10% | +20% |
+|---|---|---|---|---|
+| C1 Jam belajar per hari | 1,2% | 0,6% | 0,8% | 1,5% |
+| C2 Nilai rata-rata rapor | 0,1% | 0,0% | 0,1% | 0,1% |
+| C3 Prediksi kecemasan (RF) | 0,5% | 0,2% | 0,3% | 0,5% |
+| C4 Jam tidur per malam | 0,3% | 0,2% | 0,2% | 0,4% |
+| C5 Hari olahraga per minggu | 1,6% | 0,8% | 0,8% | 1,7% |
+| C6 Tekanan finansial | 1,1% | 0,6% | 0,7% | 1,3% |
+| C7 Ekspektasi keluarga | 0,8% | 0,4% | 0,5% | 0,9% |
+| C8 Kelelahan (*burnout*) | 1,9% | 0,9% | 0,7% | 1,4% |
 
-Tiga cara pembobotan yang sangat berbeda (sama rata, pakar, dan objektif dari data) menghasilkan urutan prioritas yang hampir sama (ρ ≥ 0,94). Artinya, hasil TOPSIS tidak bergantung berlebihan pada pilihan bobot tertentu. Perbedaan terbesar adalah A vs C: 17% kelompok Konseling berbeda, karena profil C hampir hanya melihat *burnout*. Profil A dipertahankan sebagai bawaan karena sesuai notebook dan tidak mengabaikan kriteria mana pun.
-
-### 5.3.4 Contoh kasus
-
-Siswa STU01115 (Fase 4 §4.4) mendapat label **Tidur**. Jam tidurnya 5,2 jam, di bawah kuartil bawah populasi (5,5 jam), sedangkan aktivitas fisik, jam belajar, dan nilainya masih dalam rentang wajar. Ci-nya 0,361 (persentil 48), jadi siswa ini bukan prioritas utama. Hasil ini masuk akal secara domain: masalahnya spesifik (kurang tidur), bukan kecemasan tinggi.
-
-Profil contoh "Risiko tinggi" di aplikasi (prediksi kecemasan 6,63, *burnout* 8, tidur 4,5 jam) mendapat Ci 0,809 (persentil 99,8) dan label **Konseling** di ketiga profil, dengan aturan pengaman aktif. Profil "Risiko rendah" mendapat Ci 0,200 dan label **Chill/Healing**.
+Perubahan ±10% pada satu bobot hanya mengubah paling banyak **0,9%** label saran, jauh melampaui syarat S1 (≥ 90% stabil). Pada antarmuka siswa (*drawer* & *Analisis satu siswa*), tersedia pula tabel stabilitas 32 skenario per siswa.
 
 ## 5.4 Keadilan (*Fairness*)
 
-| Gender | n (uji) | MAE |
-|---|---|---|
-| Female | 964 | 0,768 |
-| Male | 948 | 0,767 |
-| Other | 88 | 0,751 |
+Pemeriksaan pada **4.000 siswa *holdout*** (tidak pernah dilihat saat pelatihan):
 
-Selisih MAE antar gender < 0,02 poin. Sebaran label profil A per gender pada populasi referensi juga hampir sama:
-
-| Gender | Konseling | Olahraga | Belajar | Tidur | Chill/Healing |
+| Gender | n | MAE | RMSE | Rata-rata prediksi | Rata-rata aktual |
 |---|---|---|---|---|---|
-| Female (n = 4.854) | 19,5% | 16,9% | 27,9% | 8,2% | 27,5% |
-| Male (n = 4.710) | 20,7% | 17,3% | 27,5% | 8,1% | 26,4% |
-| Other (n = 436) | 18,3% | 20,2% | 28,7% | 7,6% | 25,2% |
+| Female | 1.901 | 0,783 | 0,970 | 2,99 | 3,00 |
+| Male | 1.896 | 0,749 | 0,935 | 3,04 | 3,09 |
+| Other | 203 | 0,758 | 0,951 | 2,95 | 2,99 |
 
-Jadi tidak ditemukan bias gender yang berarti. Gender juga bukan kriteria TOPSIS. Untuk data riil, pemeriksaan yang sama dijalankan pada *holdout* ⟦ISI⟧. Kelompok dengan kurang dari 5 orang tidak ditampilkan demi privasi.
+Selisih MAE antar gender kecil (0,034 poin). Sebaran saran pada **20.000 data referensi** (bobot sama rata) juga merata antar kelompok:
+
+| Gender | n | Konseling | Olahraga | Belajar | Tidur | Chill/Healing | Rujukan |
+|---|---|---|---|---|---|---|---|
+| Female | 9.632 | 19,8% | 14,3% | 25,0% | 13,3% | 27,6% | 10,2% |
+| Male | 9.561 | 20,2% | 14,4% | 25,9% | 12,4% | 27,1% | 9,9% |
+| Other | 807 | 19,3% | 15,7% | 24,8% | 13,0% | 27,1% | 8,6% |
+
+Kelompok di bawah 5 siswa disembunyikan secara otomatis (`spk/validation.py::MIN_GROUP = 5`) demi privasi.
 
 ## 5.5 Evaluasi terhadap Tujuan Bisnis
 
 | Tujuan (Fase 1) | Bukti | Status |
 |---|---|---|
-| Deteksi dini | prediksi skor dari faktor non-gejala; persentil terhadap populasi | tercapai |
-| Prioritas siswa | nilai preferensi Ci + unggah banyak siswa + unduh daftar | tercapai |
-| Rekomendasi beralasan | jejak aturan label, langkah perhitungan TOPSIS, posisi per kriteria, kalimat alasan, uji sensitivitas | tercapai |
-| Sesuai populasi SMA | pelatihan ulang dengan kuesioner | ⟦ISI setelah data riil⟧ |
-| Diterima pengguna | Google Form evaluasi (pemahaman, kesesuaian, manfaat, stabilitas, tampilan) | ⟦ISI setelah uji pengguna⟧ |
+| Deteksi dini | prediksi RF dari 11 faktor non-gejala + aturan rujukan 10% teratas (`≥ 4,53`) | tercapai |
+| Prioritas siswa | skor prioritas TOPSIS 0–100 + filter/cari/urutkan + ekspor CSV siswa perlu perhatian | tercapai |
+| Rekomendasi beralasan | faktor utama berdasar pangsa jarak `D−²`, median pembanding, saran area dominan, stabilitas bobot | tercapai |
+| Sesuai populasi SMA | pipeline pelatihan ulang `spk/retrain.py` siap pakai | ⟦ISI setelah data riil⟧ |
+| Diterima pengguna | uji pengguna pada antarmuka baru | ⟦ISI setelah uji pengguna⟧ |
 
 ## 5.6 Keputusan Lanjutan
 
-1. **Lanjut ke deployment** dengan model Kaggle sebagai model awal dan profil A sebagai bawaan.
-2. Jalankan pipeline data riil begitu ekspor kuesioner tersedia, lalu perbarui metrik di laporan ini. Populasi referensi TOPSIS ikut beralih ke data riil bila respons ≥ 50.
-3. Validasi aturan label dan bobot profil B dengan guru BK atau psikolog, yaitu kesesuaian label pada 20–30 kasus.
-4. Pengembangan lanjutan: bobot AHP dari penilaian pakar, segmentasi siswa (*clustering*), dan aturan label yang juga memakai kriteria tekanan finansial dan keluarga.
+1. Mempertahankan model dasar sintetis hingga ekspor kuesioner riil terkumpul dan lolos pemeriksaan `scripts/inspect_questionnaire.py`.
+2. Mengumpulkan penilaian pakar guru BK/psikolog ke `data/weights/expert_ratings.csv` untuk mengaktifkan profil bobot *Penilaian pakar*.
+3. Pengembangan lanjutan: segmentasi siswa (*clustering*), formulir evaluasi pengguna, dan pengumpulan data longitudinal.
 
 
 [[PAGEBREAK]]
@@ -709,83 +616,90 @@ Jadi tidak ditemukan bias gender yang berarti. Gender juga bukan kriteria TOPSIS
 
 | Aktivitas CRISP-DM | Wujud pada proyek |
 |---|---|
-| *Plan deployment* | Aplikasi web **Streamlit** bilingual (ID/EN), di-*hosting* gratis di **Streamlit Community Cloud** dari repositori GitHub |
-| *Plan monitoring & maintenance* | Pipeline pelatihan ulang dengan data kuesioner baru; evaluasi pada data baru |
-| *Produce final report* | Laporan teknis ini, panduan pengguna, presentasi |
+| *Plan deployment* | Aplikasi web **Starlette + Uvicorn** (`web/app.py`) dengan antarmuka HTML/CSS/JS murni berbahasa Indonesia yang ramah guru BK |
+| *Plan monitoring & maintenance* | Pemeriksa kualitas kuesioner (`inspect_questionnaire.py`), evaluator data baru (`evaluate_model.py`), dan pelatihan ulang 7 strategi (`train_model.py --stage real`) |
+| *Produce final report* | Dokumentasi arsitektur (`docs/APP-EXPLAINED.md`), hitungan tangan (`docs/hand-calculation.md`), laporan teknis DM, dan presentasi |
 | *Review project* | Bagian 7 |
 
-**Mengapa Streamlit:** antarmuka multi-halaman bawaan, komponen grafik dan tabel yang lengkap, *caching* model, dan *hosting* gratis yang langsung terhubung ke GitHub, sesuai rekomendasi rubrik proyek.
+**Mengapa Starlette + API JSON:** alur kerja guru BK berpusat pada daftar prioritas ("siapa dulu, lakukan apa") dalam satu layar tanpa ganti tab dan tanpa istilah teknis TOPSIS di layar utama. Seluruh perhitungan tetap murni di `spk/` dan terpisah dari lapisan web.
 
 ## 6.2 Arsitektur
 
 ```
- Pelatihan offline (laptop / Colab)                    Streamlit Community Cloud
- ─────────────────────────────────                     ─────────────────────────────────────────────
- Kaggle 1M ─► 20k sampel ─┐                             streamlit_app.py (navigasi, bahasa, profil bobot)
-                          ├─► scripts/train.py ─► models/   │
- Google Form (rahasia) ───┘   kaggle | real |     *.joblib  ├─ Beranda
-                              compare              + meta   ├─ Rekomendasi ─► spk/gform.py  (jawaban → fitur)
-                                                  (agregat) │                 spk/model.py  (prediksi RF)
-                                                            │                 spk/topsis.py (TOPSIS, label, sensitivitas)
-                                                            │                 spk/recommend.py, explain.py
-                                                            ├─ Analisis    ─► spk/plots.py
-                                                            └─ Tentang
+ Pelatihan offline (scripts/)                 Aplikasi web Starlette (web/app.py)
+ ─────────────────────────────────            ───────────────────────────────────────────────
+ data/synthetic/students_synthetic.csv ──┐    GET /                   Daftar prioritas kelas & panel detail
+                                         ├──► GET /cara-perhitungan   Rumus, perbandingan model, validasi, keadilan
+ data/questionnaire/private/*.csv ───────┘    GET /api/kelas          Peringkat, ringkasan, evaluasi batch berlabel
+        │                                     GET /api/siswa/{id}     Faktor utama, saran, rincian C1-C8, sensitivitas
+        ▼                                     POST /api/cek           Analisis satu siswa terhadap 20.000 referensi
+ models/rf_anxiety.joblib                     POST /api/unggah        Unggah CSV/XLSX (tabel atau ekspor Google Form)
+ models/model_card.json                       GET /ekspor.csv         Unduh daftar siswa prioritas tinggi & rujukan
+ models/model_comparison.json
 ```
 
-Prinsipnya: **aplikasi tidak pernah melatih model**. Pelatihan berjalan *offline*. Aplikasi hanya memuat model `.joblib` beserta metadata (fitur, pemetaan gender, populasi referensi TOPSIS, median imputasi, kuantil referensi) lalu melakukan inferensi. *Preprocessing* saat inferensi memakai kode dan nilai yang sama persis dengan saat pelatihan: `gform.derive`, `GENDER_MAP`, `topsis_reference`, dan `impute_medians`.
+Prinsip utama: **aplikasi web tidak pernah melatih model maupun menyimpan unggahan ke disk**. Unggahan kelas diproses di memori (`MAX_UPLOADS = 10`) dan hanya menggunakan ID anonim.
 
 ## 6.3 Struktur Kode
 
-| Berkas | Tanggung jawab |
+| Berkas / Folder | Tanggung jawab |
 |---|---|
-| `app/streamlit_app.py` | titik masuk, `st.navigation`, sidebar (bahasa, profil bobot, info model, penafian) |
-| `app/app_pages/home.py` | masalah, pengguna, alur kerja, tombol mulai |
-| `app/app_pages/recommendation.py` | input satu siswa (kuesioner/lanjutan), hasil + alasan + sensitivitas; unggah banyak siswa + evaluasi data baru |
-| `app/app_pages/analysis.py` | data, model, TOPSIS, sensitivitas, keadilan |
-| `app/app_pages/about.py` | metode, arsitektur, keterbatasan, etika |
-| `app/spk/*.py` | logika murni tanpa Streamlit, diuji dengan `pytest` |
-| `app/scripts/*.py` | pelatihan, inspeksi kuesioner, evaluasi, data sintetis |
-| `app/tests/` | 47 uji otomatis: *parsing* kuesioner, kesamaan dengan notebook TOPSIS, contoh hitung tangan, pelatihan ulang, setiap halaman di kedua bahasa |
+| `spk/criteria.py` | definisi 11 fitur dan 8 kriteria (`C1`–`C8`) |
+| `spk/data/` | `schema.py` (validasi & buang baris tak valid), `questionnaire.py` + `questionnaire_mapping.json` (konversi Google Form, Cronbach's alpha, *straight-lining*), `repository.py` (antarmuka sumber data) |
+| `spk/model.py` | Random Forest (`train`, `predict`, `save`, `load`, `compare_algorithms`) |
+| `spk/retrain.py` | perbandingan 7 strategi transfer (`S0`–`S4`) untuk pelatihan ulang pada data riil |
+| `spk/topsis.py` | komputasi TOPSIS murni dan rincian langkah per kriteria |
+| `spk/weights.py` | sumber bobot (`equal`, `expert_ratings`, `data_driven`, `custom`) |
+| `spk/recommend.py` | aturan area dominan (Olahraga/Belajar/Tidur), Konseling 20%, dan rujukan P90 |
+| `spk/sensitivity.py` | uji sensitivitas per siswa/kelompok ±10%/±20% dan stabilitas acak 100× |
+| `spk/validation.py` | keselarasan peringkat (Spearman ρ, *top-20% hit*), cek arah kriteria, evaluasi batch, keadilan gender |
+| `spk/explain.py` | lapisan bahasa polos: tingkat prioritas, skor 0–100, faktor utama, saran tindakan |
+| `web/state.py`, `web/app.py` | cache peringkat, API JSON, dan halaman `/cara-perhitungan` |
+| `web/static/`, `web/templates/` | `index.html`, `app.js`, `style.css`, `method.html` |
+| `scripts/` | `train_model.py`, `inspect_questionnaire.py`, `evaluate_model.py`, `make_demo_class.py` |
+| `tests/` | rangkaian uji otomatis `pytest` (validasi data, hitungan tangan TOPSIS, sensitivitas, retrain, dan ASGI web API) |
 
 ## 6.4 Fitur Aplikasi
 
-| Halaman | Fitur | Kaitan rubrik |
+| Bagian | Fitur | Kaitan rubrik |
 |---|---|---|
-| Beranda | rumusan masalah, pengguna, alur, metrik model | *Problem formulation* |
-| Rekomendasi — satu siswa | mode kuesioner (pertanyaan Google Form) atau 11 nilai fitur; prediksi + persentil; nilai preferensi Ci; label + jejak aturan label; area lain yang perlu perhatian; grafik posisi antara A− dan A+; langkah perhitungan TOPSIS; kalimat alasan; uji sensitivitas per siswa; aturan pengaman | *Implementation*, *Explainability* |
-| Rekomendasi — banyak siswa | unggah ekspor Google Form (.csv/.xlsx) atau CSV 11 kolom; kolom pribadi dibuang otomatis; peringkat Ci + label; pilihan populasi referensi atau batch sendiri (seperti notebook); unduh hasil; evaluasi MAE/RMSE/R² bila jawaban Psikologis tersedia | *Implementation*, *Evaluation* |
-| Analisis | statistik data Kaggle dan agregat data riil; metrik, aktual vs prediksi, galat, *feature importance*, perbandingan algoritma dan strategi; tabel A+/A−; grafik TOPSIS dari notebook (sebaran Ci, korelasi, 10 teratas/terbawah, radar, sebaran label); stabilitas ±10%/±20%; peta sensitivitas; perbandingan profil; keadilan per gender | *Evaluation & Sensitivity*, *Data & Criteria* |
-| Tentang | data, *preprocessing*, pemetaan kuesioner, RF, TOPSIS, keterbatasan, etika | *Algorithm*, *Architecture*, *Ethics* |
-| Sidebar | ID/EN, profil bobot A/B/C (sama rata, domain, entropi; hasil langsung berubah), versi model | *Sensitivity* |
+| **Analisis kelas** (`/`) | daftar peringkat prioritas, pencarian ID (`/`), filter Tinggi/Sedang/Rendah/Hanya rujukan, urutkan kolom, unduh CSV siswa perlu perhatian, evaluasi otomatis bila unggahan memiliki skor terukur | *Implementation*, *Evaluation* |
+| **Panel detail siswa** (*drawer*) | prioritas & skor 0–100, hingga 3 faktor utama dengan median kelas, saran tindakan berurutan (rujukan di atas), rincian C1–C8 + posisi persentil, grafik sebaran kelas, serta stabilitas saran ±10%/±20% | *Explainability*, *Sensitivity* |
+| **Analisis satu siswa** | isian 11 fitur dengan nilai tengah referensi + contoh Risiko tinggi/rendah; menilai siswa terhadap 20.000 populasi referensi | *Implementation* |
+| **Pengaturan** | pilih sumber data, unggah CSV/XLSX (tabel atau Google Form), ubah batas Tinggi/Sedang, pilih profil bobot (*Sama rata*, *Penilaian pakar*, *Berdasarkan data*, *Atur sendiri*), tampilkan/sembunyikan skor | *Sensitivity* |
+| **Cara perhitungan** (`/cara-perhitungan`) | satu-satunya halaman beristilah teknis: rumus TOPSIS & contoh hitung tangan, aturan saran, bobot, akurasi RF, perbandingan 5 algoritma, validasi peringkat & arah kriteria, stabilitas bobot, serta pemeriksaan keadilan per gender | *Algorithm*, *Evaluation*, *Fairness* |
 
-## 6.5 Langkah Deployment
+## 6.5 Cara Menjalankan & Memperbarui
 
-1. Pastikan `app/models/` berisi model aktif dan metadata. Setelah data riil dijalankan, tambahkan `rf_real_model.joblib`, metadatanya, dan `real_summary.json`. Data mentah **tidak** ikut di-*commit*.
-2. *Push* ke GitHub (repositori privat tim ⟦ISI: nama repositori⟧, cabang `main`).
-3. Di share.streamlit.io, pilih *Create app* → repositori → cabang `main` → berkas `app/streamlit_app.py` → Python 3.12. Beri Streamlit akses ke repositori privat.
-4. Uji URL publik: setiap halaman dalam ID dan EN, satu penilaian siswa, dan unggah `data/sample_gform.csv`.
+```bash
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pytest                          # verifikasi seluruh pengujian
+.venv/bin/python -m uvicorn web.app:app --port 8000 # buka http://localhost:8000
+```
 
-Versi pustaka dipatok di `app/requirements.txt` (scikit-learn 1.9.1 sama dengan versi pembuat model) agar berkas `.joblib` dapat dimuat di server.
+Bila ekspor Google Form riil telah tersedia di `data/questionnaire/private/export.csv`:
 
-⟦ISI: URL aplikasi setelah deploy⟧
+```bash
+.venv/bin/python scripts/inspect_questionnaire.py data/questionnaire/private/export.csv
+SPK_REFERENCE_KIND=questionnaire SPK_REFERENCE_PATH=data/questionnaire/private/export.csv .venv/bin/python scripts/train_model.py --stage real
+```
 
 ## 6.6 Pemantauan, Pemeliharaan, Privasi
 
 | Aspek | Mekanisme |
 |---|---|
-| Kinerja pada data baru | unggah ekspor baru di tab "Banyak siswa" atau jalankan `scripts/evaluate.py`; bandingkan model aktif dengan model Kaggle |
-| Pelatihan ulang | jalankan `scripts/train.py --stage real` saat respons bertambah; strategi terbaik dipilih ulang otomatis |
-| Versi model | metadata mencatat sumber data, strategi, jumlah baris, dan waktu pelatihan; ditampilkan di sidebar |
-| Privasi | tidak ada penyimpanan data di aplikasi; unggahan diproses di memori; kolom pribadi dibuang; unduhan tanpa identitas; repositori privat; sel agregat < 5 orang disembunyikan; laporan berisi contoh jawaban disimpan di folder yang di-*gitignore* |
-| Keamanan penggunaan | penafian "bukan diagnosis" di setiap halaman; aturan pengaman rujukan untuk 10% prediksi tertinggi |
+| Kinerja pada data baru | Unggah ekspor berlabel di antarmuka untuk melihat evaluasi batch, atau jalankan `scripts/evaluate_model.py` |
+| Pelatihan ulang | Jalankan `scripts/train_model.py --stage real`; strategi dengan MAE CV terendah (`S0`–`S3`) dipilih otomatis |
+| Versi model | `models/model_card.json` mencatat sumber latih, tanggal, versi `scikit-learn` (wajib cocok saat muat), parameter, dan `holdout_ids` |
+| Privasi | Unggahan hanya di memori server (`MAX_UPLOADS = 10`, maks 5 MB); kolom pribadi tidak pernah keluar dari `questionnaire.py`; kelompok gender `< 5` orang disembunyikan |
+| Keamanan penggunaan | Penafian "alat bantu skrining, bukan diagnosis" di halaman utama & footer; rujukan profesional otomatis untuk prediksi ≥ 4,53 (10% teratas) |
 
 ## 6.7 Peninjauan Proyek
 
-**Yang berhasil:** integrasi RF → TOPSIS berjalan dari satu siswa hingga 10.000 siswa, dengan hasil identik dengan notebook Minggu 8. Setiap label dapat ditelusuri ke langkah perhitungan TOPSIS dan aturan label. Pipeline data riil siap pakai begitu ekspor tersedia.
+**Yang berhasil:** pemisahan tegas antara antarmuka konselor bebas jargon (`/`) dan dokumentasi teknis lengkap (`/cara-perhitungan`), perhitungan TOPSIS eksak terhadap contoh hitung tangan, evaluasi terpisah pada 4.000 data *holdout*, serta kesiapan *pipeline* konversi kuesioner dan pelatihan ulang untuk data riil.
 
-**Yang ditambahkan selama deployment:** populasi referensi agar satu siswa dapat dinilai; langkah 13 notebook (analisis sensitivitas bobot); profil bobot domain dan entropi; aturan pengaman.
-
-**Pengembangan lanjutan:** validasi aturan label dan bobot oleh pakar BK (mis. dengan AHP); segmentasi siswa (*clustering*); pengumpulan data berkala (longitudinal).
+**Pengembangan lanjutan:** pengumpulan data kuesioner riil SMA untuk pelatihan ulang model, pengisian `data/weights/expert_ratings.csv` dari guru BK/psikolog, serta formulir evaluasi kegunaan antarmuka oleh calon pengguna.
 
 
 [[PAGEBREAK]]
@@ -796,25 +710,25 @@ Versi pustaka dipatok di `app/requirements.txt` (scikit-learn 1.9.1 sama dengan 
 
 | Item | Tautan / lokasi |
 |---|---|
-| Repositori GitHub | ⟦ISI: URL repositori tim⟧ (privat; akses diberikan kepada penilai) |
-| Aplikasi daring | ⟦ISI: URL Streamlit Community Cloud⟧ |
+| Repositori GitHub | https://github.com/UKRIDA-Developer-Team/SPK-DM-TOPSIS-Anxiety-Value-Measurement (privat) |
+| Aplikasi web | `web/app.py` (Starlette + API JSON + `/cara-perhitungan`; lihat `README.md` & `docs/APP-EXPLAINED.md`) |
 | Notebook Colab | `code/EskulSPK2026_Week8_TOPSIS_fix.ipynb` (Minggu 5–7: tahap sebelumnya) |
-| Kode aplikasi | `app/` (lihat `app/README.md`) |
+| Modul inti | `spk/` (logika murni tanpa kode web) dan `scripts/` |
 
 ## B. Menjalankan Ulang Pipeline
 
 ```
-cd app
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements-train.txt
-python scripts/train.py --stage kaggle --csv data/dataset.csv     # model dasar (MAE 0,7668)
-python scripts/train.py --stage compare                           # perbandingan algoritma
-python scripts/train.py --stage reference                         # populasi referensi TOPSIS
-python scripts/inspect_gform.py data/private/gform_raw.csv        # cek pemetaan kuesioner
-python scripts/train.py --stage real --gform data/private/gform_raw.csv
-python scripts/evaluate.py --gform data/private/gform_new.csv     # uji data baru
-pytest                                                            # uji otomatis
-streamlit run streamlit_app.py
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python scripts/train_model.py --stage synthetic   # model dasar (holdout MAE 0,7657)
+.venv/bin/python scripts/train_model.py --stage compare     # perbandingan 5 algoritma
+.venv/bin/python scripts/inspect_questionnaire.py data/questionnaire/sample_export_SYNTHETIC.csv
+.venv/bin/python scripts/evaluate_model.py data/questionnaire/sample_export_SYNTHETIC.csv
+# Dengan data riil di data/questionnaire/private/export.csv:
+SPK_REFERENCE_KIND=questionnaire SPK_REFERENCE_PATH=data/questionnaire/private/export.csv \
+  .venv/bin/python scripts/train_model.py --stage real
+.venv/bin/python -m pytest                                  # uji otomatis
+.venv/bin/python -m uvicorn web.app:app --port 8000
 ```
 
 ## C. Versi Pustaka
@@ -825,5 +739,8 @@ streamlit run streamlit_app.py
 | scikit-learn | 1.9.1 |
 | pandas | 3.0.6 |
 | numpy | 2.5.3 |
-| streamlit | 1.64.0 |
-| matplotlib / seaborn | 3.11.2 / 0.13.2 |
+| joblib | 1.6.0 |
+| starlette | 1.7.0 |
+| uvicorn | 0.54.0 |
+| jinja2 | 3.1.6 |
+| openpyxl | 3.1.5 |

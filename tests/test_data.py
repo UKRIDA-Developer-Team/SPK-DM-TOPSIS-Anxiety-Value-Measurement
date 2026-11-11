@@ -103,3 +103,21 @@ def test_upload_detects_both_formats():
     assert from_upload(export, "export.csv").frame.index[0] == "R0001"
     with pytest.raises(ValueError, match="csv atau .xlsx"):
         from_upload(b"x", "kelas.txt")
+
+
+def test_questionnaire_quality_and_reliability():
+    raw = questionnaire.read_export(SAMPLE_EXPORT_PATH)
+    conv = questionnaire.convert(raw)
+    assert conv.report["straight_lining_rows"] == 0
+    rel = conv.report["reliability"]
+    assert set(rel) >= {"stress_level", "burnout_score", TARGET}
+    assert rel[TARGET]["alpha"] > 0.7
+
+    # Force a straight-lining row where every scale column gets its first option (code 1).
+    mapping = questionnaire.load_mapping()
+    tweaked = raw.iloc[[0]].copy()
+    for item, header in conv.report["columns_used"].items():
+        spec = mapping["items"][item]
+        if spec["kind"] == "scale":
+            tweaked[header] = mapping["scales"][spec["scale"]][0]
+    assert questionnaire.convert(tweaked).report["straight_lining_rows"] == 1

@@ -15,7 +15,7 @@ Proyek memakai dua sumber data dengan peran berbeda.
 | Ukuran asli | 1.000.000 baris × 20 kolom | ⟦ISI: jumlah respons⟧ baris × ±50 kolom |
 | Yang dipakai | Sampel acak 2% = **20.000 baris** (`random_state=42`) | Seluruh respons valid setelah pembersihan |
 | Populasi | Mahasiswa, usia 17–29 | Siswa SMA, usia ±15–18 |
-| Peran | Pralatih model; 10.000 baris menjadi populasi referensi TOPSIS | Pelatihan ulang dan pengujian model |
+| Peran | Pralatih (16.000 latih, 4.000 uji) dan populasi referensi pembanding (20.000 baris) | Pelatihan ulang dan pengujian model |
 | Kerahasiaan | Publik | **Rahasia**: tidak masuk repositori |
 
 Alasan dua sumber: data Kaggle besar dan lengkap sehingga cocok untuk membangun model awal, tetapi populasinya bukan siswa SMA. Data kuesioner sesuai populasi sasaran, tetapi jumlahnya kecil. Model dilatih lebih dulu pada Kaggle, lalu disesuaikan dengan data kuesioner.
@@ -84,21 +84,21 @@ Kuesioner (lampiran `context.pdf`) terdiri atas bagian berikut. Bentuk jawaban: 
 | **Psikologis** | gugup/cemas, sulit mengendalikan khawatir, konsentrasi (dibalik), pikiran terganggu, sulit menyelesaikan tugas | **target skor kecemasan** |
 | Pola makan | uang saku cukup, jajan, minuman manis/berkafein, makan saat tertekan, melewatkan makan | tekanan finansial (+ ekstra) |
 
-"Ekstra" berarti butir disimpan untuk analisis korelasi dan satu eksperimen model yang diperluas. Butir ini tidak dipakai model yang dideploy, karena model harus tetap sejajar dengan 11 fitur Kaggle.
+"Ekstra" berarti butir tetap berada di ekspor mentah untuk eksplorasi korelasi atau eksperimen perluasan (`S4_real_extended`), tetapi tidak dipakai oleh model yang dideploy agar tetap sejajar dengan 11 fitur Kaggle.
 
 ### 3.1 Statistik data kuesioner
 
-⟦ISI dari `app/models/real_summary.json` dan `app/reports/private/real_data_report.md` setelah pipeline dijalankan: jumlah respons, jumlah baris bersih, duplikat, *straight-lining*, sebaran gender, statistik tiap fitur, korelasi fitur dan butir ekstra dengan skor kecemasan.⟧
+⟦ISI dari `models/real_summary.json` dan `reports/private/real_data_report.md` setelah pipeline `--stage real` dijalankan: jumlah respons, jumlah baris bersih, duplikat, *straight-lining*, reliabilitas Cronbach's alpha, sebaran gender, dan metrik strategi terpilih.⟧
 
 ## 4. Kualitas Data
 
-| Dimensi | Kaggle | Kuesioner (pemeriksaan otomatis `spk/gform.py`) |
+| Dimensi | Kaggle | Kuesioner (pemeriksaan otomatis `spk/data/questionnaire.py` & `schema.py`) |
 |---|---|---|
-| Kelengkapan | 0 nilai hilang | nilai hilang per fitur dilaporkan; diisi median data latih |
+| Kelengkapan | 0 nilai hilang | baris dengan fitur kosong atau tidak valid **dibuang dan dilaporkan** (tidak diisi tebakan agar peringkat tidak bergeser diam-diam) |
 | Duplikat | 0 | baris jawaban identik dibuang |
-| Validitas | rentang wajar | nilai di luar rentang (mis. rapor > 100) dikosongkan; jawaban yang tidak dikenali dilaporkan |
-| Kesungguhan | – | *straight-lining* (semua Likert sama) dihitung |
-| Privasi | tidak ada data pribadi | kolom pribadi dibuang segera setelah usia dihitung |
+| Validitas | rentang wajar | nilai di luar rentang (mis. rapor > 100, tidur < 3 atau > 12 jam) dikosongkan dan barisnya dilewati; jawaban yang tidak dikenali dilaporkan |
+| Kesungguhan & reliabilitas | – | *straight-lining* (semua skala Likert sama) dan **Cronbach's alpha** per konstruk dihitung |
+| Privasi | tidak ada data pribadi | kolom pribadi (nama sekolah, tanggal lahir, stempel waktu, dll.) dibuang dan tidak pernah masuk tabel siswa |
 
 ## 5. Keterbatasan
 

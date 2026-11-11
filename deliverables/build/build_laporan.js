@@ -2,7 +2,6 @@
 // Sources: PPT-Doc_CRISP-DM/fase*.md. Output: deliverables/laporan-dm/Laporan-Teknis-Data-Mining.docx
 const fs = require('fs');
 const path = require('path');
-const { buildWithToc, coverPage } = require('./md2docx');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SRC = path.join(ROOT, 'PPT-Doc_CRISP-DM');
@@ -29,9 +28,9 @@ const intro = `[[TOC]]
 
 # Pendahuluan
 
-Laporan ini mendokumentasikan teknik Data Mining pada proyek akhir **Sistem Pendukung Keputusan Rekomendasi Penanganan Kecemasan Siswa**. Laporan ini bukan proyek baru. Fokusnya adalah validasi teknis *pipeline* Data Mining dengan metodologi **CRISP-DM** (*Cross-Industry Standard Process for Data Mining*): pemahaman masalah, pemahaman dan persiapan data, pemodelan Random Forest, evaluasi, dan integrasi model ke aplikasi web berbasis Streamlit. Aplikasi tersebut menggabungkan prediksi Data Mining dengan metode SPK TOPSIS (*Technique for Order Preference by Similarity to Ideal Solution*).
+Laporan ini mendokumentasikan teknik Data Mining pada proyek akhir **Sistem Pendukung Keputusan Rekomendasi Penanganan Kecemasan Siswa**. Laporan ini bukan proyek baru. Fokusnya adalah validasi teknis *pipeline* Data Mining dengan metodologi **CRISP-DM** (*Cross-Industry Standard Process for Data Mining*): pemahaman masalah, pemahaman dan persiapan data, pemodelan Random Forest, evaluasi, dan integrasi model ke aplikasi web berbasis Starlette (\`web/app.py\`). Aplikasi tersebut menggabungkan prediksi Data Mining dengan metode SPK TOPSIS (*Technique for Order Preference by Similarity to Ideal Solution*).
 
-Bagian bertanda ⟦ISI …⟧ diisi setelah *pipeline* dijalankan pada data kuesioner riil yang bersifat rahasia. Angka agregatnya dihasilkan otomatis oleh \`scripts/train.py --stage real\`.
+Bagian bertanda ⟦ISI …⟧ diisi setelah *pipeline* dijalankan pada data kuesioner riil yang bersifat rahasia. Angka agregatnya dihasilkan otomatis oleh \`scripts/train_model.py --stage real\`.
 
 [[PAGEBREAK]]
 `;
@@ -44,25 +43,25 @@ const lampiran = `[[PAGEBREAK]]
 
 | Item | Tautan / lokasi |
 |---|---|
-| Repositori GitHub | ⟦ISI: URL repositori tim⟧ (privat; akses diberikan kepada penilai) |
-| Aplikasi daring | ⟦ISI: URL Streamlit Community Cloud⟧ |
+| Repositori GitHub | https://github.com/UKRIDA-Developer-Team/SPK-DM-TOPSIS-Anxiety-Value-Measurement (privat) |
+| Aplikasi web | \`web/app.py\` (Starlette + API JSON + \`/cara-perhitungan\`; lihat \`README.md\` & \`docs/APP-EXPLAINED.md\`) |
 | Notebook Colab | \`code/EskulSPK2026_Week8_TOPSIS_fix.ipynb\` (Minggu 5–7: tahap sebelumnya) |
-| Kode aplikasi | \`app/\` (lihat \`app/README.md\`) |
+| Modul inti | \`spk/\` (logika murni tanpa kode web) dan \`scripts/\` |
 
 ## B. Menjalankan Ulang Pipeline
 
 \`\`\`
-cd app
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements-train.txt
-python scripts/train.py --stage kaggle --csv data/dataset.csv     # model dasar (MAE 0,7668)
-python scripts/train.py --stage compare                           # perbandingan algoritma
-python scripts/train.py --stage reference                         # populasi referensi TOPSIS
-python scripts/inspect_gform.py data/private/gform_raw.csv        # cek pemetaan kuesioner
-python scripts/train.py --stage real --gform data/private/gform_raw.csv
-python scripts/evaluate.py --gform data/private/gform_new.csv     # uji data baru
-pytest                                                            # uji otomatis
-streamlit run streamlit_app.py
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python scripts/train_model.py --stage synthetic   # model dasar (holdout MAE 0,7657)
+.venv/bin/python scripts/train_model.py --stage compare     # perbandingan 5 algoritma
+.venv/bin/python scripts/inspect_questionnaire.py data/questionnaire/sample_export_SYNTHETIC.csv
+.venv/bin/python scripts/evaluate_model.py data/questionnaire/sample_export_SYNTHETIC.csv
+# Dengan data riil di data/questionnaire/private/export.csv:
+SPK_REFERENCE_KIND=questionnaire SPK_REFERENCE_PATH=data/questionnaire/private/export.csv \\
+  .venv/bin/python scripts/train_model.py --stage real
+.venv/bin/python -m pytest                                  # uji otomatis
+.venv/bin/python -m uvicorn web.app:app --port 8000
 \`\`\`
 
 ## C. Versi Pustaka
@@ -73,22 +72,39 @@ streamlit run streamlit_app.py
 | scikit-learn | 1.9.1 |
 | pandas | 3.0.6 |
 | numpy | 2.5.3 |
-| streamlit | 1.64.0 |
-| matplotlib / seaborn | 3.11.2 / 0.13.2 |
+| joblib | 1.6.0 |
+| starlette | 1.7.0 |
+| uvicorn | 0.54.0 |
+| jinja2 | 3.1.6 |
+| openpyxl | 3.1.5 |
 `;
 
 const md = intro + phases.map((f, i) => chapter(f, i + 1)).join('\n\n[[PAGEBREAK]]\n\n') + '\n\n' + lampiran;
 fs.mkdirSync(OUT_DIR, { recursive: true });
 fs.writeFileSync(path.join(OUT_DIR, 'laporan-teknis-dm.md'), md);
 
-const cover = coverPage({
-  kicker: 'LAPORAN TEKNIS DATA MINING (UAS)',
-  title: 'Prediksi Kecemasan Siswa dengan Random Forest dan Rekomendasi Penanganan dengan Metode TOPSIS',
-  subtitle: 'Dokumentasi pipeline Data Mining dengan metodologi CRISP-DM',
-  members: MEMBERS,
-  footer: ['Universitas Kristen Krida Wacana', '2026'],
-});
-
-buildWithToc({ markdown: md, baseDir: SRC, out: path.join(OUT_DIR, 'Laporan-Teknis-Data-Mining.docx'),
-  title: `Laporan Teknis Data Mining — ${GROUP}`, cover })
-  .then(f => console.log('->', f));
+let buildWithTocAvailable = true;
+try {
+  require.resolve('docx');
+} catch {
+  buildWithTocAvailable = false;
+}
+if (buildWithTocAvailable) {
+  const { build, buildWithToc, coverPage, headingsOf } = require('./md2docx');
+  const cover = coverPage({
+    kicker: 'LAPORAN TEKNIS DATA MINING (UAS)',
+    title: 'Prediksi Kecemasan Siswa dengan Random Forest dan Rekomendasi Penanganan dengan Metode TOPSIS',
+    subtitle: 'Dokumentasi pipeline Data Mining dengan metodologi CRISP-DM',
+    members: MEMBERS,
+    footer: ['Universitas Kristen Krida Wacana', '2026'],
+  });
+  const docArgs = {
+    markdown: md, baseDir: SRC, out: path.join(OUT_DIR, 'Laporan-Teknis-Data-Mining.docx'),
+    title: `Laporan Teknis Data Mining — ${GROUP}`, cover,
+  };
+  buildWithToc(docArgs)
+    .catch(() => build({ ...docArgs, toc: headingsOf(md, 2).map(e => ({ ...e, page: '' })) }))
+    .then(f => console.log('->', f));
+} else {
+  console.log('-> updated laporan-teknis-dm.md (install npm dependencies in deliverables/build to rebuild .docx)');
+}

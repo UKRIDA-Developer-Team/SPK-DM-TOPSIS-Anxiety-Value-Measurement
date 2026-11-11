@@ -24,6 +24,12 @@ DUP_SUFFIX = re.compile(r"\.\d+$")          # pandas renames a repeated header "
 LIST_NUMBER = re.compile(r"^\d{1,2}\.\s*(?=\S)")
 ANXIETY_ITEMS = ["p1_nervous", "p2_worry", "p3_focus", "p4_distracted", "p5_hard_finish"]
 REVERSED_ITEMS = {"p3_focus"}   # "how often can you concentrate": more often = less anxious
+COMPOSITES = {
+    "stress_level": ["many_tasks", "time_insufficient", "late_tasks", "late_night"],
+    "family_expectation": ["fear_parents", "family_demand"],
+    "burnout_score": ["time_split", "exhausted", "lost_interest"],
+    TARGET: ANXIETY_ITEMS,
+}
 
 
 def load_mapping(path: Path | str = MAPPING_PATH) -> dict:
@@ -156,6 +162,41 @@ def derive(items: pd.DataFrame, today: pd.Timestamp | None = None) -> pd.DataFra
     return out
 
 
+def cronbach_alpha(frame: pd.DataFrame) -> dict[str, float | int | None]:
+    """Internal consistency (Cronbach's alpha) across complete rows for one composite."""
+    full = frame.dropna()
+    k, n = full.shape[1], len(full)
+    total = float(full.sum(axis=1).var(ddof=1)) if n >= 3 else 0.0
+    alpha = (k / (k - 1)) * (1.0 - float(full.var(ddof=1).sum()) / total) if k >= 2 and total > 0 else None
+    return {"alpha": None if alpha is None else round(float(alpha), 3), "items": int(k), "n": int(n)}
+
+
+def reliability(items: pd.DataFrame, mapping: dict) -> dict[str, dict]:
+    """Cronbach's alpha per multi-item composite present in `items`."""
+    out = {}
+    for name, cols in COMPOSITES.items():
+        present = [c for c in cols if c in items]
+        if len(present) < 2:
+            continue
+        units = {}
+        for c in present:
+            levels = len(mapping["scales"][mapping["items"][c]["scale"]])
+            u = unit(items[c], levels)
+            units[c] = (1.0 - u) if c in REVERSED_ITEMS else u
+        out[name] = cronbach_alpha(pd.DataFrame(units, index=items.index))
+    return out
+
+
+def straight_lining_count(items: pd.DataFrame, mapping: dict) -> int:
+    """Rows where every answered Likert scale item has the exact same numeric code."""
+    scale_cols = [c for c, spec in mapping["items"].items() if spec["kind"] == "scale" and c in items]
+    if len(scale_cols) < 3:
+        return 0
+    sub = items[scale_cols]
+    answered = sub.notna().sum(axis=1) >= 3
+    return int((answered & (sub.nunique(axis=1) == 1)).sum())
+
+
 @dataclass
 class Conversion:
     table: pd.DataFrame     # student table (before schema validation), no personal data
@@ -197,6 +238,8 @@ def convert(raw: pd.DataFrame, mapping: dict | None = None, today: pd.Timestamp 
     table = derive(items, today)[~duplicate].reset_index(drop=True)
     table.insert(0, "student_id", [f"R{i + 1:04d}" for i in range(len(table))])
     report = {"rows_raw": int(len(raw)), "duplicates_removed": int(duplicate.sum()),
+              "straight_lining_rows": straight_lining_count(items, mapping),
+              "reliability": reliability(items, mapping),
               "columns_used": found, "columns_ignored": [h for h in raw.columns if h not in found.values()],
               "unparsed_answers": unparsed}
     return Conversion(table, report)

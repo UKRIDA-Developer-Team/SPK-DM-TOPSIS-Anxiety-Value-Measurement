@@ -159,9 +159,17 @@ function renderDataBar() {
   $("#dummy-badge").hidden = !src.dummy;
   document.title = `${src.name} · Prioritas penanganan siswa`;
   document.body.classList.toggle("hide-score", !app.settings.showScore);
+  const notes = [];
+  if (src.dropped) notes.push(`${num(src.dropped)} baris dilewati karena datanya tidak lengkap atau di luar rentang.`);
+  if (src.duplicates) notes.push(`${num(src.duplicates)} baris duplikat dibuang.`);
+  if (src.straight_lining) notes.push(`${num(src.straight_lining)} responden menjawab seragam pada semua skala.`);
+  const ev = !src.dummy && app.data.batch_eval;
+  if (ev) {
+    notes.push(`Evaluasi pada ${num(ev.n)} data berlabel: MAE ${fmt(ev.mae, 2)} · R² ${fmt(ev.r2, 2)} · keselarasan peringkat ρ = ${fmt(ev.spearman, 2)} (${fmt(ev.top20_hit * 100, 1)}% dari 20% kecemasan tertinggi masuk prioritas tinggi).`);
+  }
   const notice = $("#notice");
-  notice.hidden = !src.dropped;
-  notice.textContent = src.dropped ? `${num(src.dropped)} baris dilewati karena datanya tidak lengkap atau di luar rentang.` : "";
+  notice.hidden = notes.length === 0;
+  notice.textContent = notes.join(" ");
   const st = app.settings;
   $("#legend").innerHTML =
     `<span class="level tinggi">Tinggi</span> ${st.tinggi}% skor teratas, disarankan konseling ` +
@@ -326,7 +334,29 @@ function detailHTML(d) {
       Baris tebal = lebih buruk dari median.</p>` : ""}
     <h3>Dibanding ${esc(d.compare.group)}</h3>
     ${strip(d)}
-    <p class="sub">Skornya lebih tinggi dari ${pct}% siswa di ${esc(d.compare.group)}.</p>`;
+    <p class="sub">Skornya lebih tinggi dari ${pct}% siswa di ${esc(d.compare.group)}.</p>
+    ${sensitivityHTML(d.sensitivity)}`;
+}
+
+function sensitivityHTML(sens) {
+  if (!sens || !sens.criteria?.length) return "";
+  const status = sens.changed === 0
+    ? `Stabil pada semua ${sens.total} skenario`
+    : `Berubah pada ${sens.changed} dari ${sens.total} skenario`;
+  const rows = sens.criteria.map((c) => {
+    const cells = c.scenarios.map((x) =>
+      `<td class="${x.changed ? "changed" : ""}" title="Peringkat ${num(x.rank)}">${esc(x.label)}</td>`).join("");
+    return `<tr><td><span class="code">${c.code}</span> ${esc(c.label)}</td>${cells}</tr>`;
+  }).join("");
+  return `
+    <details class="sens-box">
+      <summary>Stabilitas saran saat bobot diubah ±10% / ±20% <span class="muted">· ${status}</span></summary>
+      <p class="help">Menunjukkan apakah saran utama berubah bila bobot satu faktor digeser −20%, −10%, +10%, atau +20%.</p>
+      <div class="table-wrap"><table class="crit sens">
+        <thead><tr><th>Faktor</th><th>−20%</th><th>−10%</th><th>+10%</th><th>+20%</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    </details>`;
 }
 
 function strip(d) {
@@ -467,7 +497,11 @@ async function upload(file) {
     app.meta = await api("/api/meta");
     app.settings.src = r.src;
     saveSettings();
-    renderSettings(`✓ ${r.name}: ${num(r.n)} siswa dimuat` + (r.dropped ? `, ${num(r.dropped)} baris dilewati.` : "."));
+    const extra = [];
+    if (r.dropped) extra.push(`${num(r.dropped)} baris dilewati`);
+    if (r.duplicates) extra.push(`${num(r.duplicates)} duplikat`);
+    if (r.straight_lining) extra.push(`${num(r.straight_lining)} respons seragam`);
+    renderSettings(`✓ ${r.name}: ${num(r.n)} siswa dimuat` + (extra.length ? ` (${extra.join(", ")}).` : "."));
     setMode("kelas");
     await loadClass();
   } catch (err) {

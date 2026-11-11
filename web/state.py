@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from spk import model, pipeline, validation, weights
+from spk import model, pipeline, sensitivity, validation, weights
 from spk.criteria import CRITERIA, PREDICTION, TARGET
 from spk.data.repository import demo_repository, read_table, reference_repository
 from spk.data.schema import StudentData
@@ -34,9 +34,22 @@ class Validation:
     direction: pd.DataFrame     # validation.direction_check on the whole holdout
 
 
+@dataclass
+class Fairness:
+    prediction: pd.DataFrame       # MAE/RMSE by gender on held-out students
+    recommendation: pd.DataFrame   # intervention label shares by gender on reference data
+
+
+@dataclass
+class SensitivitySummary:
+    stability: list[dict[str, float]]   # random +/-10% and +/-20% weight perturbations
+    per_criterion: list[dict]           # % labels changed per criterion and delta
+
+
 class AppState:
     def __init__(self):
         self.model = model.load(ROOT / "models")
+        self.comparison = model.load_comparison(ROOT / "models")
         self.reference = reference_repository().load()
         self.demo = demo_repository().load()
         self.reference_pred = pipeline.with_prediction(self.reference.frame, self.model)[PREDICTION]
@@ -82,6 +95,35 @@ class AppState:
             profiles[PROFILE_LABELS["data"]] = self.data_weights
         return Validation(len(calib), len(test), validation.compare_profiles(test, profiles),
                           validation.direction_check(self._holdout))
+
+    @cached_property
+    def fairness(self) -> Fairness | None:
+        hold = self._holdout
+        if hold is None or hold.empty:
+            return None
+        ref_res = self.cohort("ref", weights.equal())
+        return Fairness(
+            prediction=validation.prediction_fairness(hold),
+            recommendation=validation.recommendation_fairness(ref_res.students, ref_res.recs),
+        )
+
+    @cached_property
+    def sensitivity_summary(self) -> SensitivitySummary:
+        ref_res = self.cohort("ref", weights.equal())
+        g = sensitivity.group(ref_res)
+        rows = []
+        for c in CRITERIA:
+            sub = g[g["code"] == c.code].set_index("delta")
+            rows.append({
+                "code": c.code,
+                "criterion": c.label,
+                "deltas": {d: (1.0 - float(sub.at[d, "labels_unchanged"])) * 100.0 for d in sensitivity.DELTAS},
+            })
+        stab = [
+            sensitivity.stability(ref_res, n=100, pct=0.10),
+            sensitivity.stability(ref_res, n=100, pct=0.20),
+        ]
+        return SensitivitySummary(stability=stab, per_criterion=rows)
 
     @cached_property
     def expert_weights(self) -> dict[str, float] | None:
