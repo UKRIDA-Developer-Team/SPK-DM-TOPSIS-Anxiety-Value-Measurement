@@ -23,3 +23,6 @@ deliverables/build/node_modules/
 # Real questionnaire exports, private reports, and expert ratings with names stay local
 data/questionnaire/private/
 reports/private/
+
+# Slidesgo template source (licence: not redistributable on its own); download it to rebuild
+deliverables/ppt/template/
