@@ -42,7 +42,7 @@ Rata-rata prediksi meleset ±0,77 poin pada skala 0–10 dan menjelaskan 60,1% v
 
 ### 3.1 Kesesuaian hitung tangan & validasi peringkat (`spk/validation.py`)
 
-- **Uji hitung tangan (`tests/test_topsis.py`, `docs/hand-calculation.md`):** memverifikasi contoh 4 siswa (A–D) hingga 4 angka desimal, kasus khusus kolom nol, siswa identik (`Cᵢ = 0,5`), serta pemeringkatan berimbang (*dense rank* untuk nilai seri).
+- **Uji hitung tangan (`tests/test_topsis.py`, `docs/hand-calculation.md`):** memverifikasi contoh 4 siswa (A–D) hingga 6 angka desimal, kasus khusus kolom nol, siswa identik (`Cᵢ = 0,5`), serta pemeringkatan nilai seri (*min rank*: nilai seri berbagi peringkat dan peringkat berikutnya dilewati, mis. 1, 2, 2, 4).
 - **Keselarasan dengan kecemasan terukur (separuh *holdout*, `n = 2.000`):**
 
 | Profil bobot | Korelasi Spearman ρ vs kecemasan terukur | Tertangkap di 20% teratas (*top-20% hit*) |
