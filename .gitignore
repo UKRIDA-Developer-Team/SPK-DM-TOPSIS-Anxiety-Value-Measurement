@@ -26,3 +26,7 @@ reports/private/
 
 # Slidesgo template source (licence: not redistributable on its own); download it to rebuild
 deliverables/ppt/template/
+
+# taste-skill deal history and checker output (local)
+.taste-skill/
+shots/

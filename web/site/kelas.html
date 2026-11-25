@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="id" data-type="software" data-radius="soft" data-ground="sage" data-buttons="tonal" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Analisis kelas: low-cortisol untuk guru BK</title>
+<meta name="description" content="Urutkan satu kelas dari siswa yang paling perlu ditemui, dengan faktor utama dan saran untuk setiap siswa.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f3f7f2">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wdth,wght@85..100,400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<style>
+:root {
+  --p-bg: #f3f7f2; --p-surface: #e3ede0; --p-ink: #0f2a1c; --p-muted: #56685c;
+  --p-accent: #1f6b3a; --p-accent-ink: #f3f7f2; --p-action: #1f6b3a; --p-action-ink: #f3f7f2;
+  --p-inv-bg: #0f2a1c; --p-inv-surface: #1d3628; --p-inv-ink: #f3f7f2; --p-inv-muted: #95a399;
+  --p-inv-accent: #f3f7f2; --p-inv-accent-ink: #0f2a1c; --p-inv-action: #f3f7f2; --p-inv-action-ink: #0f2a1c;
+  --font-display: "IBM Plex Sans", system-ui, sans-serif;
+  --font-text: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.025em;
+  --display-tracking-xl: -0.035em;
+  --ly-scale: 0.98;
+}
+</style>
+<link rel="stylesheet" href="kelas.css">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#isi">Langsung ke isi</a>
+    <a class="nav__logo" href="/"><span class="mark" data-mark="ring" aria-hidden="true"></span>low-cortisol</a>
+    <nav class="nav__links" aria-label="Utama">
+      <div class="nav__item"><a class="nav__link" href="/#kelas">Produk</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#fitur">Fitur</a></div>
+      <div class="nav__item"><a class="nav__link" href="metode">Metode</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#faq">Pertanyaan</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="kelas" aria-current="page">Analisis kelas</a>
+      <a class="btn btn--primary" href="/#skrining">Skrining satu siswa</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="isi" class="kelas-app">
+  <div class="wrap">
+    <h1>Analisis kelas</h1>
+    <p class="intro">Setiap siswa dinilai dari jawaban kuesionernya, lalu diurutkan dari yang paling perlu ditemui. Klik satu siswa untuk melihat faktor utama dan saran tindak lanjutnya. Hasilnya alat bantu skrining, bukan diagnosis.</p>
+
+    <div id="load-error" class="error-card" hidden>
+      <p><b>Tidak dapat terhubung ke server aplikasi.</b> Pastikan server sedang berjalan, lalu coba lagi.</p>
+      <button id="retry" class="btn btn--secondary" type="button">Coba lagi</button>
+    </div>
+
+    <section id="view-kelas" aria-label="Daftar siswa">
+      <div class="databar" id="unggah">
+        <div class="databar-info">
+          <span class="label">Data kelas</span>
+          <b id="class-name">Memuat…</b>
+          <span id="class-n" class="muted"></span>
+          <span id="dummy-badge" class="tag" hidden title="Data contoh, bukan data siswa sungguhan">Data contoh</span>
+        </div>
+        <div class="databar-actions">
+          <button id="btn-data" class="btn btn--secondary" type="button">Ganti data kelas</button>
+          <button id="btn-settings" class="btn btn--secondary" type="button">Pengaturan</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <p id="summary" class="summary" aria-live="polite"></p>
+        <div class="toolbar-right">
+          <label class="search">
+            <span class="visually-hidden">Cari ID siswa</span>
+            <input id="q" type="search" placeholder="Cari ID siswa" autocomplete="off" spellcheck="false">
+            <kbd aria-hidden="true">/</kbd>
+          </label>
+          <div id="filters" class="segmented" role="group" aria-label="Saring menurut prioritas"></div>
+          <label class="check"><input id="only-referral" type="checkbox"> Hanya rujukan</label>
+          <a id="export" class="btn btn--secondary" href="ekspor.csv" download>Unduh perlu perhatian</a>
+        </div>
+      </div>
+      <p id="legend" class="legend"></p>
+      <p id="notice" class="notice" hidden></p>
+
+      <div class="table-wrap">
+        <table class="list" aria-describedby="summary">
+          <thead>
+            <tr>
+              <th class="c-rank" data-sort="rank" aria-sort="ascending"><button type="button">#</button></th>
+              <th class="c-id" data-sort="id"><button type="button">ID siswa</button></th>
+              <th class="c-level" data-sort="level"><button type="button">Prioritas</button></th>
+              <th class="c-score" data-sort="score"><button type="button">Skor</button></th>
+              <th class="c-factor" data-sort="factor"><button type="button">Faktor utama</button></th>
+              <th class="c-action" data-sort="action"><button type="button">Saran</button></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p id="empty" class="empty" hidden>Tidak ada siswa yang cocok dengan pencarian atau filter ini.</p>
+      <button id="more" class="btn btn--secondary more" type="button" hidden></button>
+    </section>
+
+    <!-- the old single-student form; the landing page's quick screening replaced it, kept hidden so kelas.js runs unchanged -->
+    <section id="view-satu" hidden><form id="satu-form" novalidate></form><div id="satu-result"></div></section>
+
+    <p class="foot">Hasil skrining untuk membantu menentukan urutan pendampingan, bukan diagnosis. Keputusan akhir tetap pada guru BK. <a class="link" href="privasi">Data yang disimpan</a></p>
+  </div>
+</main>
+
+<div id="scrim" class="scrim" hidden></div>
+<aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+  <div class="drawer-head">
+    <h2 id="drawer-title"></h2>
+    <div class="drawer-nav">
+      <button id="prev" class="icon-btn" type="button" aria-label="Siswa sebelumnya" title="Sebelumnya (↑)">‹</button>
+      <button id="next" class="icon-btn" type="button" aria-label="Siswa berikutnya" title="Berikutnya (↓)">›</button>
+      <button id="close" class="icon-btn" type="button" aria-label="Tutup" title="Tutup (Esc)">×</button>
+    </div>
+  </div>
+  <div id="drawer-body" class="drawer-body"></div>
+</aside>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script src="kelas.js"></script>
+</body>
+</html>

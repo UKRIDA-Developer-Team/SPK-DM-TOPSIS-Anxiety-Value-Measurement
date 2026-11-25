@@ -1,10 +1,15 @@
-"""Web interface: one page (the student list) driven by a small JSON API, plus the method page.
+"""The low-cortisol website: the landing page with the quick screening, the class analysis, the method page,
+all driven by a small JSON API.
 
     .venv/bin/python -m uvicorn web.app:app --port 8000      then open http://localhost:8000
 
 Routes
-    GET  /                    the app (static shell; web/static/app.js renders everything)
-    GET  /cara-perhitungan    method, formulas and validation (the only place with TOPSIS terms)
+    GET  /                    the landing page with the quick screening (web/site/index.html)
+    GET  /kelas               the class analysis (web/site/kelas.html; kelas.js renders everything)
+    GET  /metode              method, formulas and validation (the only place with TOPSIS terms)
+    GET  /privasi             what is and is not stored
+    GET  /api/skrining/pertanyaan   the 17 screening questions in five steps
+    POST /api/skrining        one student's answers (JSON, choices as 1-based codes) -> result
     GET  /api/meta            data sources, weight profiles, form fields, defaults
     GET  /api/kelas           ranked list of a data source
     GET  /api/siswa/{id}      one student's detail
@@ -23,12 +28,12 @@ import numpy as np
 import pandas as pd
 from starlette.applications import Starlette
 from starlette.requests import Request
-from starlette.responses import FileResponse, JSONResponse, Response
+from starlette.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 from starlette.templating import Jinja2Templates
 
-from spk import explain, recommend, sensitivity, validation
+from spk import explain, recommend, screening, sensitivity, validation
 from spk.criteria import CRITERIA, FEATURE_BY_KEY, FEATURES, PREDICTION
 from spk.data.repository import from_upload
 from spk.pipeline import NEW_STUDENT_ID, CohortResult
@@ -145,8 +150,49 @@ def detail_payload(res: CohortResult, sid: str, s: Settings, group_label: str,
 
 # ---------- routes ----------
 
+SITE = HERE / "site"
+
+
 async def index(request: Request):
-    return FileResponse(HERE / "static" / "index.html")
+    return FileResponse(SITE / "index.html")
+
+
+async def kelas_page(request: Request):
+    return FileResponse(SITE / "kelas.html")
+
+
+async def privasi(request: Request):
+    return FileResponse(SITE / "privasi.html")
+
+
+async def old_method(request: Request):
+    return RedirectResponse("/metode", status_code=301)
+
+
+async def skrining_questions(request: Request):
+    return JSONResponse({"steps": screening.questions_payload()})
+
+
+async def skrining(request: Request):
+    """One student's answers -> the student ranked against the reference data (nothing is stored)."""
+    s = Settings(request)
+    try:
+        if request.headers.get("content-type", "").startswith("application/json"):
+            body = await request.json()
+        else:
+            body = dict(await request.form())
+    except ValueError:
+        return JSONResponse({"error": "Jawaban tidak terbaca."}, status_code=400)
+    items, errors = screening.parse_answers(body if isinstance(body, dict) else {})
+    if errors:
+        return JSONResponse({"errors": errors}, status_code=422)
+    res = state().assess(screening.features(items), s.weights, s.high)
+    n_ref = f"{len(res.topsis.rank) - 1:,}".replace(",", ".")
+    out = detail_payload(res, NEW_STUDENT_ID, s, f"{n_ref} siswa data pembanding",
+                         group_noun="data pembanding", group_this="data pembanding")
+    out["id"] = "Siswa baru"
+    out["anxiety"] = float(res.students.at[NEW_STUDENT_ID, PREDICTION])
+    return JSONResponse(out)
 
 
 async def meta(request: Request):
@@ -304,14 +350,19 @@ async def lifespan(_app):
 app = Starlette(
     routes=[
         Route("/", index),
-        Route("/cara-perhitungan", method),
+        Route("/kelas", kelas_page),
+        Route("/metode", method),
+        Route("/cara-perhitungan", old_method),
+        Route("/privasi", privasi),
+        Route("/api/skrining/pertanyaan", skrining_questions),
+        Route("/api/skrining", skrining, methods=["POST"]),
         Route("/api/meta", meta),
         Route("/api/kelas", kelas),
         Route("/api/siswa/{sid}", siswa),
         Route("/api/cek", cek, methods=["POST"]),
         Route("/api/unggah", unggah, methods=["POST"]),
         Route("/ekspor.csv", ekspor),
-        Mount("/static", StaticFiles(directory=HERE / "static"), name="static"),
+        Mount("/", StaticFiles(directory=HERE / "site"), name="site"),
     ],
     exception_handlers={404: not_found},
     lifespan=lifespan,
