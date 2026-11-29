@@ -12,7 +12,7 @@ import pandas as pd
 
 from . import recommend
 from .criteria import CRITERION_KEYS, FEATURE_KEYS, KINDS, PREDICTION, TARGET
-from .model import TrainedModel, predict
+from .inference import TrainedModel, predict
 from .topsis import TopsisResult, topsis
 
 NEW_STUDENT_ID = "SISWA-BARU"

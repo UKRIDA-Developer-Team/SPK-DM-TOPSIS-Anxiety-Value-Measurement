@@ -1,11 +1,6 @@
-"""Everything the pages need, loaded once at startup: model, reference data, validation results.
-
-Ranking results are cached per (data set, weights), and uploads are kept in memory only (never
-written to disk) and dropped after MAX_UPLOADS newer ones.
-"""
+"""Shared analysis state for the built-in, synthetic datasets."""
 from __future__ import annotations
 
-import secrets
 from collections import OrderedDict
 from dataclasses import dataclass
 from functools import cached_property
@@ -13,17 +8,16 @@ from pathlib import Path
 
 import pandas as pd
 
-from spk import model, pipeline, sensitivity, validation, weights
+from spk import pipeline, sensitivity, validation, weights
 from spk.criteria import CRITERIA, PREDICTION, TARGET
-from spk.data.repository import demo_repository, read_table, reference_repository
+from spk.data.repository import demo_repository, synthetic_repository
 from spk.data.schema import StudentData
+from spk.inference import TrainedModel
 
 ROOT = Path(__file__).resolve().parents[1]
-MAX_UPLOADS = 10
 MAX_CACHE = 24
 
 PROFILE_LABELS = {"equal": "Sama rata", "expert": "Penilaian pakar", "data": "Berdasarkan data", "custom": "Atur sendiri"}
-EXPERT_PATH = ROOT / "data" / "weights" / "expert_ratings.csv"
 
 
 @dataclass
@@ -47,13 +41,19 @@ class SensitivitySummary:
 
 
 class AppState:
-    def __init__(self):
-        self.model = model.load(ROOT / "models")
-        self.comparison = model.load_comparison(ROOT / "models")
-        self.reference = reference_repository().load()
+    def __init__(self, trained: TrainedModel | None = None):
+        self.comparison = None
+        if trained is None:
+            from spk import model
+
+            trained = model.load(ROOT / "models")
+            if trained.card["trained_on"] != "Data sintetis (20.000 siswa)":
+                raise ValueError("The public website requires the synthetic-data model.")
+            self.comparison = model.load_comparison(ROOT / "models")
+        self.model = trained
+        self.reference = synthetic_repository().load()
         self.demo = demo_repository().load()
         self.reference_pred = pipeline.with_prediction(self.reference.frame, self.model)[PREDICTION]
-        self.uploads: OrderedDict[str, StudentData] = OrderedDict()
         self._cache: OrderedDict[tuple, pipeline.CohortResult] = OrderedDict()
 
     # ---------- weights ----------
@@ -89,8 +89,6 @@ class AppState:
             return None
         calib, test = self._halves
         profiles = {PROFILE_LABELS["equal"]: weights.equal()}
-        if self.expert_weights:
-            profiles[PROFILE_LABELS["expert"]] = self.expert_weights
         if self.data_weights:
             profiles[PROFILE_LABELS["data"]] = self.data_weights
         return Validation(len(calib), len(test), validation.compare_profiles(test, profiles),
@@ -125,20 +123,11 @@ class AppState:
         ]
         return SensitivitySummary(stability=stab, per_criterion=rows)
 
-    @cached_property
-    def expert_weights(self) -> dict[str, float] | None:
-        """From data/weights/expert_ratings.csv (one row per rater, columns C1..C8, ratings 1-5), if present."""
-        if not EXPERT_PATH.exists():
-            return None
-        return weights.expert_ratings(read_table(EXPERT_PATH).drop(columns=["rater"], errors="ignore"))
-
     def available_profiles(self) -> dict[str, bool]:
-        return {"equal": True, "expert": self.expert_weights is not None, "data": self.data_weights is not None,
+        return {"equal": True, "expert": False, "data": self.data_weights is not None,
                 "custom": True}
 
     def profile(self, key: str, custom: dict[str, float] | None = None) -> dict[str, float]:
-        if key == "expert" and self.expert_weights:
-            return self.expert_weights
         if key == "data" and self.data_weights:
             return self.data_weights
         if key == "custom" and custom:
@@ -152,21 +141,10 @@ class AppState:
             return self.demo
         if src == "ref":
             return self.reference
-        if src.startswith("upload:") and src[7:] in self.uploads:
-            return self.uploads[src[7:]]
         raise KeyError(src)
 
-    def add_upload(self, data: StudentData) -> str:
-        token = secrets.token_urlsafe(8)
-        self.uploads[token] = data
-        while len(self.uploads) > MAX_UPLOADS:
-            self.uploads.popitem(last=False)
-        return f"upload:{token}"
-
     def sources(self) -> list[tuple[str, StudentData]]:
-        out = [("demo", self.demo), ("ref", self.reference)]
-        out += [(f"upload:{t}", d) for t, d in reversed(self.uploads.items())]
-        return out
+        return [("demo", self.demo), ("ref", self.reference)]
 
     # ---------- results ----------
 

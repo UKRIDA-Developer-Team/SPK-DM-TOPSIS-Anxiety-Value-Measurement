@@ -9,9 +9,7 @@
 <meta name="theme-color" content="#f3f7f2">
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wdth,wght@85..100,400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="assets/system.css">
 <link rel="stylesheet" href="assets/motion/motion.css">
 <style>
@@ -61,17 +59,14 @@
 <main id="isi" class="doc-page">
   <div class="wrap measure-page">
     <h1>Data siswa di low-cortisol</h1>
-    <p class="t-lead">low-cortisol menghitung di memori server dan tidak menyimpan jawaban siswa.</p>
+    <p class="t-lead">Berkas kelas, jawaban skrining, dan hasil analisis diproses di tab peramban Anda.</p>
     <h2>Skrining satu siswa</h2>
-    <p>Ke-17 jawaban dikirim ke server, dihitung, lalu dilupakan. Kode siswa yang Anda tulis tidak pernah dikirim: kode itu hanya muncul di judul hasil cetak di peramban Anda.</p>
+    <p>Jawaban dan kode siswa tetap di perangkat Anda. Kode opsional muncul di judul hasil di layar dan pada hasil cetak.</p>
     <h2>Analisis kelas</h2>
-    <p>Ekspor Google Form yang diunggah dibaca di memori. Nama, nama sekolah, tanggal lahir, stempel waktu dan kolom lain yang tidak dipakai model dibuang sebelum dihitung. Hanya angka turunan (11 faktor per siswa) yang disimpan sementara, dan hilang saat aplikasi ditutup atau setelah sepuluh unggahan berikutnya.</p>
-    <h2>Yang tidak dilakukan</h2>
-    <ul>
-      <li>Tidak ada akun, cookie pelacak atau analitik.</li>
-      <li>Tidak ada data yang dikirim ke pihak lain.</li>
-      <li>Hasilnya bukan diagnosis; keputusan tetap pada guru BK atau psikolog.</li>
-    </ul>
+    <p>Berkas CSV dan Excel dibaca di peramban. Untuk ekspor Google Form, nama dan sekolah diabaikan. Tanggal lahir dipakai untuk menghitung usia. Tabel yang sudah dibersihkan dan hasilnya tersedia selama sesi tab.</p>
+    <h2>Mengakhiri sesi</h2>
+    <p>Pilih <b>Akhiri sesi</b>, muat ulang halaman, atau tutup tab untuk menghapus data sesi dari aplikasi. Jika Anda pindah ke halaman lain, impor kembali berkas saat kembali ke analisis kelas. Unduhan CSV dan hasil cetak tetap ada sampai Anda menghapusnya sendiri.</p>
+    <p>Peramban dapat mengingat preferensi tampilan, bobot, dan ambang prioritas. Server menyediakan halaman, model, dan data contoh sintetis.</p>
     <p><a class="link" href="/">Kembali ke beranda</a></p>
   </div>
 </main>

@@ -15,9 +15,7 @@
 <!-- <link rel="canonical" href="https://[domain sekolah atau proyek]/"> -->
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wdth,wght@85..100,400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="assets/system.css">
 <link rel="stylesheet" href="assets/ui/cards.css">
 <link rel="stylesheet" href="assets/motion/motion.css">
@@ -339,27 +337,19 @@
           </div>
         </div>
         <div class="span-6 start-7 skr-card" data-skr>
-          <form class="form skr-form" action="api/skrining" method="post" novalidate data-skr-form>
+          <form class="form skr-form" method="dialog" autocomplete="off" novalidate data-skr-form>
             <ol class="skr-steps" data-skr-steps aria-label="Langkah skrining">
               <li class="is-on">Siswa</li><li>Belajar</li><li>Tidur</li><li>Tekanan</li><li>Kelelahan</li>
             </ol>
             <div class="field skr-code"><label for="q-kode">Kode siswa (tidak dikirim)</label>
-              <input id="q-kode" name="kode" type="text" autocomplete="off" maxlength="12" aria-describedby="q-kode-help">
+              <input id="q-kode" type="text" autocomplete="off" maxlength="12" aria-describedby="q-kode-help">
               <p class="t-small muted" id="q-kode-help">Hanya untuk judul hasil cetak, misalnya 11-04.</p></div>
-            <!-- the steps are written by site.js from /api/skrining/pertanyaan, the questionnaire's own scales;
-                 without the script the form shows the first step's questions below and posts to the API -->
-            <div class="skr-fields" data-skr-fields>
-              <fieldset class="skr-step" data-step="siswa">
-                <legend class="t-label muted">Langkah 1 dari 5 · Siswa</legend>
-                <div class="field"><label for="q-age">Usia siswa</label>
-                  <input id="q-age" name="age" type="text" inputmode="numeric" autocomplete="off" required aria-describedby="q-age-err">
-                  <p class="field__error" id="q-age-err" hidden>Tulis usia siswa dalam tahun, antara 12 dan 21.</p></div>
-              </fieldset>
-            </div>
+            <div class="skr-fields" data-skr-fields></div>
             <div class="btn-row skr-nav">
               <button class="btn btn--secondary" type="button" data-skr-back hidden>Kembali</button>
               <button class="btn btn--secondary" type="button" data-skr-next>Lanjut ke langkah 2</button>
               <button class="btn btn--primary" type="submit" data-skr-submit hidden>Skrining satu siswa</button>
+              <button class="btn btn--secondary" type="button" data-skr-clear>Akhiri sesi</button>
             </div>
             <p class="form__status" role="status" data-skr-status></p>
           </form>
@@ -379,7 +369,7 @@
         </div>
         <div class="faq span-6 start-7">
           <div class="faq__item"><h3>Apakah hasilnya diagnosis?</h3><p>Bukan. Hasilnya alat bantu skrining untuk menentukan siapa yang ditemui lebih dulu. Keputusan tetap pada guru BK atau psikolog.</p></div>
-          <div class="faq__item"><h3>Apakah jawaban siswa disimpan?</h3><p>Tidak. Jawaban dihitung di memori lalu dilupakan; unggahan kelas hilang saat aplikasi ditutup.</p></div>
+          <div class="faq__item"><h3>Di mana data siswa diproses?</h3><p>Berkas, jawaban, dan hasil tetap di tab peramban Anda. Pilih Akhiri sesi, muat ulang halaman, atau tutup tab untuk menghapus data sesi dari aplikasi.</p></div>
           <div class="faq__item"><h3>Kenapa tidak ditanya gejala cemas?</h3><p>Agar siswa yang menyembunyikan gejala tetap terlihat. Perkiraan dibuat dari kebiasaan belajar, tidur, tekanan dan kelelahan.</p></div>
           <div class="faq__item"><h3>Dari mana modelnya dilatih?</h3><p>Dari 16.000 baris data Kaggle mahasiswa. Model dilatih ulang dengan kuesioner siswa SMA setelah pengumpulan selesai.</p></div>
         </div>

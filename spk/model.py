@@ -7,7 +7,6 @@ the model never saw.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
@@ -18,54 +17,17 @@ import sklearn
 from sklearn.dummy import DummyRegressor
 from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import LinearRegression
-from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import KFold, cross_val_score, cross_validate, train_test_split
 from sklearn.tree import DecisionTreeRegressor
 
-from .criteria import FEATURE_KEYS, GENDERS, PREDICTION, TARGET
+from .criteria import FEATURE_KEYS, TARGET
+from .inference import TrainedModel, encode, metrics, predict
 
 RF_PARAMS = dict(n_estimators=200, min_samples_split=2, min_samples_leaf=2, max_features="sqrt",
                  max_depth=10, random_state=42, n_jobs=-1)
-GENDER_CODES = {g: i for i, g in enumerate(GENDERS)}
 HOLDOUT_SHARE = 0.2
 SEED = 42
 SAFETY_QUANTILE = 0.90   # referral threshold = this quantile of predictions on the reference data
-
-
-@dataclass
-class TrainedModel:
-    model: RandomForestRegressor
-    card: dict          # metrics, parameters, holdout IDs, safety threshold, provenance
-
-    @property
-    def safety_threshold(self) -> float:
-        return float(self.card["safety_threshold"])
-
-    @property
-    def holdout_ids(self) -> list[str]:
-        return list(self.card["holdout_ids"])
-
-
-def encode(features: pd.DataFrame) -> pd.DataFrame:
-    """The 11 features as numbers, in model order. Gender becomes 0/1/2."""
-    x = features[list(FEATURE_KEYS)].copy()
-    unknown = sorted(set(x["gender"].dropna()) - set(GENDER_CODES))
-    if unknown:
-        raise ValueError(f"unknown gender values {unknown}; expected {list(GENDERS)}")
-    x["gender"] = x["gender"].map(GENDER_CODES)
-    return x.astype(float)
-
-
-def predict(trained: TrainedModel | RandomForestRegressor, features: pd.DataFrame) -> pd.Series:
-    model = trained.model if isinstance(trained, TrainedModel) else trained
-    pred = np.clip(model.predict(encode(features)), 0, 10)
-    return pd.Series(pred, index=features.index, name=PREDICTION)
-
-
-def metrics(actual, predicted) -> dict[str, float]:
-    return {"mae": float(mean_absolute_error(actual, predicted)),
-            "rmse": float(np.sqrt(mean_squared_error(actual, predicted))),
-            "r2": float(r2_score(actual, predicted))}
 
 
 def train(students: pd.DataFrame, source: str) -> TrainedModel:

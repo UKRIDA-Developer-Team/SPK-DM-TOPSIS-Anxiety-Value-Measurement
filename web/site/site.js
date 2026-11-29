@@ -1,6 +1,5 @@
-// The quick screening: five short steps written from the API's question list, checked on each step,
-// sent to /api/skrining, and the result shown in place of the form. Nothing is stored; the student code
-// stays in the browser and only titles the printout.
+import { analyze, endAnalysis } from './analysis-client.js';
+
 const root = document.querySelector('[data-skr]');
 if (root) init(root);
 
@@ -12,6 +11,7 @@ async function init(root) {
   const btnBack = root.querySelector('[data-skr-back]');
   const btnNext = root.querySelector('[data-skr-next]');
   const btnSubmit = root.querySelector('[data-skr-submit]');
+  const btnClear = root.querySelector('[data-skr-clear]');
   const stepList = [...document.querySelectorAll('[data-skr-steps] li')];
   const base = new URL('.', document.baseURI);
 
@@ -30,8 +30,11 @@ async function init(root) {
       ${s.questions.map(question).join('')}
     </fieldset>`).join('');
   let at = 0;
+  let attempt = 0;
   show(0);
 
+  btnClear.addEventListener('click', clear);
+  window.addEventListener('pagehide', clear);
   btnNext.addEventListener('click', () => { if (check(at)) show(at + 1); });
   btnBack.addEventListener('click', () => show(at - 1));
   form.addEventListener('submit', async (e) => {
@@ -39,21 +42,24 @@ async function init(root) {
     if (!check(at)) return;
     const body = {};
     for (const s of steps) for (const q of s.questions) body[q.key] = value(q);
-    const timer = setTimeout(() => { status.textContent = 'Menghitung'; }, 300);
+    const request = ++attempt;
+    const timer = setTimeout(() => {
+      if (request === attempt) status.textContent = 'Menghitung di peramban…';
+    }, 300);
     btnSubmit.disabled = true;
     try {
-      const r = await fetch(new URL('api/skrining', base), {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-      });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error || Object.values(d.errors || {})[0] || 'Jawaban belum lengkap.');
+      const d = await analyze('screen', { answers: body });
+      if (request !== attempt) return;
       status.textContent = '';
       render(d);
     } catch (err) {
-      status.textContent = `Skrining gagal: ${err.message} Jawaban Anda tetap tersimpan di form.`;
+      if (request === attempt && err.name !== 'AbortError') {
+        const error = Object.values(err.body?.errors || {})[0] || err.message;
+        status.textContent = `Skrining gagal: ${error}`;
+      }
     } finally {
       clearTimeout(timer);
-      btnSubmit.disabled = false;
+      if (request === attempt) btnSubmit.disabled = false;
     }
   });
 
@@ -116,15 +122,22 @@ async function init(root) {
     stepList.forEach(li => { li.classList.remove('is-on'); li.classList.add('is-done'); });
     result.querySelector('[data-skr-print]').addEventListener('click', () => window.print());
     result.querySelector('[data-skr-again]').addEventListener('click', () => {
-      form.reset();
-      form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
-      form.querySelectorAll('.field__error').forEach(el => { el.hidden = true; });
-      result.hidden = true;
-      result.innerHTML = '';
-      form.hidden = false;
-      show(0);
+      clear();
       form.querySelector('#q-kode').focus();
     });
+  }
+
+  function clear() {
+    attempt++;
+    endAnalysis();
+    form.reset();
+    form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
+    form.querySelectorAll('.field__error').forEach(el => { el.hidden = true; });
+    btnSubmit.disabled = false;
+    result.hidden = true;
+    result.replaceChildren();
+    form.hidden = false;
+    show(0);
   }
 }
 

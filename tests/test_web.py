@@ -2,10 +2,15 @@
 import asyncio
 import json
 from urllib.parse import urlencode
+from zipfile import ZipFile
 
+import numpy as np
 import pytest
 
+from scripts.build_browser import bundle
+from spk import screening
 from spk.data.repository import SAMPLE_EXPORT_PATH
+from web import analysis, browser
 from web import app as webapp
 
 
@@ -96,12 +101,13 @@ def test_check_one_student():
     body = {"age": 17, "gender": "Female", "study_hours_per_day": 9, "exam_pressure": 9, "academic_performance": 58,
             "stress_level": 9, "sleep_hours": 4.5, "physical_activity": 0.5, "financial_stress": 8,
             "family_expectation": 9, "burnout_score": 8}
-    r = call("POST", "/api/cek", body=json.dumps(body).encode(), headers=[("content-type", "application/json")])
-    d = json.loads(r["body"])
-    assert r["status"] == 200 and d["level"] == "tinggi" and d["referral"] and d["n"] == 20001
+    st = webapp.state()
+    settings = analysis.Settings({}, st)
+    d = analysis.check_student(st, settings, body)
+    assert d["level"] == "tinggi" and d["referral"] and d["n"] == 20001
     assert d["compare"]["points"] is None and len(d["compare"]["bins"]) == 20
-    bad = call("POST", "/api/cek", body=json.dumps({**body, "sleep_hours": 40}).encode())
-    assert bad["status"] == 422 and "Jam tidur" in json.loads(bad["body"])["errors"][0]
+    bad = analysis.check_student(st, settings, {**body, "sleep_hours": 40})
+    assert "Jam tidur" in bad["errors"][0]
 
 
 def test_export_flagged_only():
@@ -111,27 +117,57 @@ def test_export_flagged_only():
     assert len(lines) - 1 == 3        # demo: 3 Tinggi, both referrals are among them
 
 
-def multipart(filename: str, content: bytes) -> tuple[bytes, list]:
-    b = "XB"
-    payload = (f"--{b}\r\nContent-Disposition: form-data; name=\"berkas\"; filename=\"{filename}\"\r\n\r\n").encode() \
-        + content + f"\r\n--{b}--\r\n".encode()
-    return payload, [("content-type", f"multipart/form-data; boundary={b}")]
+@pytest.fixture(scope="module")
+def public_bundle(tmp_path_factory):
+    path = tmp_path_factory.mktemp("analysis_bundle")
+    bundle(path)
+    with ZipFile(path / "analysis.zip") as archive:
+        archive.extractall(path)
+    return path
 
 
-def test_upload_then_rank():
-    payload, headers = multipart("kelas_xi.csv", SAMPLE_EXPORT_PATH.read_bytes())
-    r = call("POST", "/api/unggah", body=payload, headers=headers)
-    d = json.loads(r["body"])
-    assert r["status"] == 200 and d["n"] == 250 and d["name"] == "kelas_xi"
-    listing = get_json("/api/kelas", {"src": d["src"]})
+@pytest.fixture
+def session(monkeypatch, public_bundle):
+    monkeypatch.setattr(browser, "ROOT", public_bundle)
+    return browser.BrowserSession()
+
+
+def test_browser_model_parity(session):
+    native = webapp.state()
+    np.testing.assert_allclose(session.reference_pred, native.reference_pred, atol=1e-12, rtol=0)
+    actual = analysis.class_list(session, analysis.Settings({}, session))
+    expected = get_json("/api/kelas")
+    assert actual["summary"] == expected["summary"]
+    assert [{k: v for k, v in row.items() if k != "score"} for row in actual["students"]] == [
+        {k: v for k, v in row.items() if k != "score"} for row in expected["students"]
+    ]
+    assert [row["score"] for row in actual["students"]] == pytest.approx([
+        row["score"] for row in expected["students"]
+    ])
+    answers = {q.key: (q.low + q.high) / 2 if q.kind == "number" else 1
+               for q in screening.QUESTIONS.values()}
+    assessment = json.loads(session.dispatch("screen", json.dumps({"answers": answers})))
+    expected_assessment = analysis.assess_screening(native, analysis.Settings({}, native), answers)
+    assert assessment["score"] == pytest.approx(expected_assessment["score"])
+    assert assessment["referral"] == expected_assessment["referral"]
+
+
+def test_browser_import_is_local_then_rank(session):
+    d = session.import_class(SAMPLE_EXPORT_PATH.read_bytes(), "kelas_xi.csv")
+    assert d["n"] == 250 and d["name"] == "kelas_xi"
+    settings = {"src": d["src"]}
+    listing = json.loads(session.dispatch("class", json.dumps({"settings": settings})))
     assert listing["source"]["name"] == "kelas_xi" and listing["summary"]["n"] == 250
     assert listing["batch_eval"]["n"] == 250 and listing["batch_eval"]["spearman"] > 0.5
+    exported = json.loads(session.dispatch("export", json.dumps({"settings": settings})))
+    assert exported.startswith("\ufeffperingkat,id_siswa,prioritas")
+    assert {s["key"] for s in get_json("/api/meta")["sources"]} == {"demo", "ref"}
+    assert get_json("/api/kelas", settings)["source"]["key"] == "demo"
 
 
-def test_upload_error_is_readable():
-    payload, headers = multipart("x.txt", b"hello")
-    r = call("POST", "/api/unggah", body=payload, headers=headers)
-    assert r["status"] == 422 and "csv atau .xlsx" in json.loads(r["body"])["error"]
+@pytest.mark.parametrize("path", ["/api/unggah", "/api/cek", "/api/skrining"])
+def test_server_rejects_student_data(path):
+    assert call("POST", path, body=b"{}")["status"] in {404, 405}
 
 
 def test_method_page():

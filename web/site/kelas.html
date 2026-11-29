@@ -9,9 +9,7 @@
 <meta name="theme-color" content="#f3f7f2">
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wdth,wght@85..100,400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="assets/system.css">
 <link rel="stylesheet" href="assets/motion/motion.css">
 <style>
@@ -58,7 +56,7 @@
     <p class="intro">Setiap siswa dinilai dari jawaban kuesionernya, lalu diurutkan dari yang paling perlu ditemui. Klik satu siswa untuk melihat faktor utama dan saran tindak lanjutnya. Hasilnya alat bantu skrining, bukan diagnosis.</p>
 
     <div id="load-error" class="error-card" hidden>
-      <p><b>Tidak dapat terhubung ke server aplikasi.</b> Pastikan server sedang berjalan, lalu coba lagi.</p>
+      <p>Modul analisis belum dapat dimuat.</p>
       <button id="retry" class="btn btn--secondary" type="button">Coba lagi</button>
     </div>
 
@@ -73,6 +71,7 @@
         <div class="databar-actions">
           <button id="btn-data" class="btn btn--secondary" type="button">Ganti data kelas</button>
           <button id="btn-settings" class="btn btn--secondary" type="button">Pengaturan</button>
+          <button id="clear-session" class="btn btn--secondary" type="button">Akhiri sesi</button>
         </div>
       </div>
 
@@ -86,7 +85,7 @@
           </label>
           <div id="filters" class="segmented" role="group" aria-label="Saring menurut prioritas"></div>
           <label class="check"><input id="only-referral" type="checkbox"> Hanya rujukan</label>
-          <a id="export" class="btn btn--secondary" href="ekspor.csv" download>Unduh perlu perhatian</a>
+          <button id="export" class="btn btn--secondary" type="button" aria-disabled="true">Unduh perlu perhatian</button>
         </div>
       </div>
       <p id="legend" class="legend"></p>
@@ -112,7 +111,7 @@
     </section>
 
     <!-- the old single-student form; the landing page's quick screening replaced it, kept hidden so kelas.js runs unchanged -->
-    <section id="view-satu" hidden><form id="satu-form" novalidate></form><div id="satu-result"></div></section>
+    <section id="view-satu" hidden><form id="satu-form" method="dialog" autocomplete="off" novalidate></form><div id="satu-result"></div></section>
 
     <p class="foot">Hasil skrining untuk membantu menentukan urutan pendampingan, bukan diagnosis. Keputusan akhir tetap pada guru BK. <a class="link" href="privasi">Data yang disimpan</a></p>
   </div>
@@ -133,6 +132,6 @@
 
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
-<script src="kelas.js"></script>
+<script type="module" src="kelas.js"></script>
 </body>
 </html>

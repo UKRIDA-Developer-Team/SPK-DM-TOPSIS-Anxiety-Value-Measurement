@@ -17,9 +17,12 @@ Requires Python 3.12.
 ```bash
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt
+.venv/bin/python scripts/build_browser.py
 ```
 
-The trained model (`models/`) and the data (`data/`) are in the repository, so nothing else is needed to run.
+The checked-in model and synthetic datasets are used to build the browser bundle. The build downloads the pinned
+Pyodide runtime and Excel readers into the ignored `web/browser_assets/` directory. To rebuild the code and model
+bundle after a local edit, use `scripts/build_browser.py --bundle-only`.
 
 ## Run
 
@@ -29,8 +32,8 @@ The trained model (`models/`) and the data (`data/`) are in the repository, so n
 
 Open http://localhost:8000.
 
-- **Analisis kelas** opens on the example class, with a short introduction and a data bar (*Ganti data kelas* loads
-  or uploads another class). The list shows rank, priority level (Tinggi / Sedang / Rendah), score 0–100, main
+- **Analisis kelas** opens on the example class. Use *Ganti data kelas* to import a file into the active tab.
+  The list shows rank, priority level (Tinggi / Sedang / Rendah), score 0–100, main
   factor and suggested action.
   - Search by ID (press `/`), filter by priority or referrals only, and sort by any column.
   - One click downloads the students needing attention as CSV.
@@ -38,7 +41,7 @@ Open http://localhost:8000.
   actions, a breakdown of all eight factors (C1–C8: value, class median, position in the class) and a comparison
   with the class. Use ↑/↓ to move between students and Esc to close; the list keeps its
   filters.
-- **Analisis satu siswa** scores a single student against the reference data: the form sits next to the result.
+- **Skrining satu siswa** scores a single student against the synthetic reference data through five steps on the homepage.
 - **Pengaturan** (all optional) holds:
   - the data source: load or upload a class as CSV/Excel, either a student table or a raw Google Form export;
   - the priority cut-offs;
@@ -60,13 +63,16 @@ There are 63 tests:
 - the full pipeline, sensitivity/stability, fairness, and retraining strategies;
 - the web API and method page.
 
-## Switching to real data
+## Student data and local model development
 
-Every data source goes through one interface (`spk/data/repository.py`), so TOPSIS and the rules never change.
+The hosted app serves the checked-in synthetic model and datasets. Student files, screening answers, and results
+stay in memory in the active tab. **Akhiri sesi**, a reload, or closing the tab clears the app's session. Downloaded
+reports and printouts are managed separately by the user.
 
 **A single class:** upload the file in *Pengaturan*. A student table and a Google Form export are both accepted.
 
-**Real data as the reference** (trains the model and is the comparison group for *Analisis satu siswa*):
+**Real data for local evaluation and training** goes through the same repository interface. Keep private files and
+real-data model artifacts out of the public build. For a local evaluation without replacing the checked-in model:
 
 ```bash
 mkdir -p data/questionnaire/private                     # git-ignored
@@ -74,13 +80,12 @@ cp ~/Downloads/export.csv data/questionnaire/private/
 export SPK_REFERENCE_KIND=questionnaire                 # or: table, for a file already in the student-table format
 export SPK_REFERENCE_PATH=data/questionnaire/private/export.csv
 .venv/bin/python scripts/inspect_questionnaire.py "$SPK_REFERENCE_PATH"
-.venv/bin/python scripts/train_model.py --stage real   # compare 7 transfer strategies & retrain
+.venv/bin/python scripts/train_model.py --stage real --dry-run
 .venv/bin/python scripts/evaluate_model.py "$SPK_REFERENCE_PATH"
-.venv/bin/python -m uvicorn web.app:app --port 8000
 ```
 
-**Expert weights:** save BK teachers' or a psychologist's 1–5 ratings as `data/weights/expert_ratings.csv`, using
-[the template](data/weights/expert_ratings_TEMPLATE.csv). The "Penilaian pakar" weights then appear in *Pengaturan*.
+**Weight settings:** use equal, data-driven, or custom weights in the public app. The
+[expert-ratings template](data/weights/expert_ratings_TEMPLATE.csv) is available for offline study.
 
 Column formats, answer scales and how each answer becomes a number are in
 [docs/questionnaire-format.md](docs/questionnaire-format.md).
@@ -90,7 +95,7 @@ Column formats, answer scales and how each answer becomes a number are in
 | Path | Contents |
 |---|---|
 | `spk/` | Core logic, no web code. `criteria.py` defines the factors; `topsis.py` is the method; `weights.py`; `recommend.py` holds the rules and referral; `explain.py` the plain-language layer; `pipeline.py`; `sensitivity.py`; `validation.py` (including gender fairness & batch evaluation); `model.py` the Random Forest & algorithm comparison; `retrain.py` 7-strategy real-data transfer; `data/` the repository, schema and questionnaire converter (with Cronbach's alpha & straight-lining diagnostics) |
-| `web/` | Starlette app: `app.py` (JSON API + method page), `state.py`, `static/` (the single page: `index.html`, `app.js`, `style.css`), `templates/method.html` |
+| `web/` | Starlette pages and synthetic demo API, browser analysis in `analysis.py` and `browser.py`, worker and UI in `site/`, method page in `templates/` |
 | `scripts/` | `train_model.py` (`--stage synthetic \| compare \| real`), `inspect_questionnaire.py`, `evaluate_model.py`, `make_demo_class.py` |
 | `data/` | `synthetic/` (20,000 synthetic students), `demo/` (dummy class), `questionnaire/` (synthetic sample export; `private/` for real data), `weights/` (expert-ratings template) |
 | `models/` | Trained Random Forest + `model_card.json` + `model_comparison.json` |

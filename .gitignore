@@ -30,3 +30,6 @@ deliverables/ppt/template/
 # taste-skill deal history and checker output (local)
 .taste-skill/
 shots/
+
+# Generated public browser runtime and analysis bundle
+web/browser_assets/

@@ -15,8 +15,9 @@ from collections.abc import Mapping
 import numpy as np
 import pandas as pd
 
-from . import model, recommend
+from . import recommend
 from .criteria import CRITERIA, KINDS, PREDICTION, TARGET
+from .inference import metrics
 from .pipeline import criteria_matrix
 from .topsis import topsis
 from .weights import spearman
@@ -65,7 +66,7 @@ def prediction_fairness(students: pd.DataFrame, min_group: int = MIN_GROUP) -> p
             rows.append({"gender": str(gender), "n": n, "suppressed": True,
                          "mae": None, "rmse": None, "mean_pred": None, "mean_actual": None})
             continue
-        m = model.metrics(group[TARGET], group[PREDICTION])
+        m = metrics(group[TARGET], group[PREDICTION])
         rows.append({
             "gender": str(gender), "n": n, "suppressed": False,
             "mae": m["mae"], "rmse": m["rmse"],
@@ -100,7 +101,7 @@ def batch_evaluation(students: pd.DataFrame, closeness: pd.Series, min_rows: int
     labeled = students.dropna(subset=[TARGET, PREDICTION])
     if len(labeled) < min_rows:
         return None
-    m = model.metrics(labeled[TARGET], labeled[PREDICTION])
+    m = metrics(labeled[TARGET], labeled[PREDICTION])
     agree = ranking_agreement(closeness.reindex(labeled.index), labeled[TARGET])
     return {
         "n": int(len(labeled)),
