@@ -16,7 +16,7 @@ Requires Python 3.12.
 
 ```bash
 python -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python scripts/build_browser.py
 ```
 
@@ -55,13 +55,27 @@ Open http://localhost:8000.
 .venv/bin/python -m pytest
 ```
 
-There are 63 tests:
+The suite covers:
 - TOPSIS against a hand calculation ([docs/hand-calculation.md](docs/hand-calculation.md)), plus its edge cases;
 - weights;
 - the rules and the plain-language layer;
 - data loading, questionnaire conversion, and reliability/straight-lining checks;
 - the full pipeline, sensitivity/stability, fairness, and retraining strategies;
 - the web API and method page.
+
+## Container and hosting
+
+```bash
+docker build -t low-cortisol .
+docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:8000:8000 low-cortisol
+```
+
+For Podman, use `podman build --format=docker -t low-cortisol .` to keep the image's health check.
+The image runs as a non-root user and serves the app on port 8000 by default. Set `PORT` to the port
+provided by your host and use `GET /healthz` as the readiness check. Configure HTTPS through the host.
+The build context allows the public model, synthetic datasets, application code, and assets.
+The Pyodide runtime and fonts are served from the same origin as the site. The first analysis downloads
+about 25 MB of public runtime and model assets, which the browser can cache for subsequent visits.
 
 ## Student data and local model development
 
