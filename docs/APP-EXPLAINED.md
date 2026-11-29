@@ -100,20 +100,20 @@ next to the default.
 ## 4. The interface
 
 The interface is built for the counselor, who wants to know whom to see first and what to do, not how TOPSIS works.
-It has two modes in the header, **Analisis kelas** (class analysis) and **Analisis satu siswa** (single-student
-analysis), plus **Pengaturan** (settings). Switching modes and opening a student never reloads the page.
+The homepage provides **Skrining satu siswa**. **Analisis kelas** opens a separate page with the class list and
+**Pengaturan**. Opening a student from the class list keeps the current page and its filters.
 
 ```
 Analisis kelas:       load class ──► ranked list ──► click a student ──► drawer ──► export flagged students
                                          ▲                                  │
                                          └──── filters and sort are kept ───┘
-Analisis satu siswa:  form ──► result next to it (same layout as the student drawer)
+Skrining satu siswa:  five-step questionnaire ──► result ──► print
 ```
 
 Wording follows one rule: results say "perlu perhatian" (needs attention) and "disarankan" (suggested), never a
 diagnosis. TOPSIS terms (Cᵢ, A⁺, D⁻, …) appear only on the *Cara perhitungan* page.
 
-### Analisis kelas (`/`)
+### Analisis kelas (`/kelas`)
 From top to bottom:
 - **A short introduction** (four sentences) says what the list is, what each student is judged on, that clicking a
   student shows the reasons and suggestions, and that it is a screening aid, not a diagnosis.
@@ -141,13 +141,12 @@ From top to bottom:
   Rows are keyboard-focusable: ↑/↓ moves, Enter opens. Large groups render 200 rows at a time.
 - **Colour encodes priority only:** red for Tinggi and referrals, amber for Sedang, grey for Rendah. One neutral
   accent marks focus, the active filter and the active mode.
-- **If the server cannot be reached,** a plain message says so and offers *Coba lagi* (retry), instead of a browser
-  error.
+- **If the analysis module fails to load,** the page displays an error and offers *Coba lagi* (retry).
 
 ### The student drawer
 It opens from the right without leaving the list. ↑/↓ (or the ‹ › buttons) step through the students in the current
-filtered and sorted order; Esc closes it and returns focus to the row. The URL gets `#siswa=ID`, so a view can be
-bookmarked. The drawer shows:
+filtered and sorted order. Esc closes it and returns focus to the row. The demo class supports bookmarks using
+`#siswa=ID`. Imported student IDs stay out of the URL. The drawer shows:
 1. **Priority level:** "Prioritas tinggi — Perlu perhatian lebih dulu", the score and the rank ("skor 87,1 dari
    100 · peringkat 1 dari 12").
 2. **Faktor utama**, up to three factors, each in words with the student's value and the group median. Example:
@@ -165,30 +164,25 @@ bookmarked. The drawer shows:
    groups), the Sedang/Tinggi cut-offs and this student's dot, plus one sentence: "Skornya lebih tinggi dari 82%
    siswa di kelompok ini."
 
-### Analisis satu siswa
-A two-column view, with the form on the left and the result on the right:
-- **Introduction:** one short paragraph. The student is compared with the 20,000 reference students, and the form
-  starts at the reference medians.
-- **The form** has 11 inputs grouped as Identitas, Belajar, Tidur dan aktivitas, and Tekanan dan kondisi, each with
-  its unit. Two links fill in a high-risk or low-risk example and calculate it at once.
-- **The result** uses the same format as the drawer, with positions measured against the reference data. The wording says "data pembanding" (reference data)
-  instead of "kelompok" (class). Invalid inputs are listed above the form with the allowed range.
+### Skrining satu siswa (`/#skrining`)
+The 17-question form runs in five steps on the homepage. The browser compares the student against the 20,000
+synthetic reference records. The result shows a priority level, score, factors, and suggested actions. The optional
+student code is used in the result heading. Use **Cetak hasil** to print or **Skrining siswa berikutnya** to start over.
 
 ### Pengaturan (settings)
-Everything here is optional; the defaults give a result without opening it. Settings are remembered in the browser.
-- **Data kelas** (also opened by *Ganti data kelas*): the example class, the 20,000 synthetic students, or **upload** a CSV/Excel file. The file can be a
-  student table or a raw Google Form export; the format is detected automatically. Uploads stay in server memory only.
+The default settings give a result without opening this drawer. The browser remembers threshold, weight, and display preferences.
+- **Data kelas** (also opened by *Ganti data kelas*): the example class, the 20,000 synthetic students, or **import** a CSV or Excel file. The browser detects a student table or Google Form export and keeps the cleaned
+  rows in the active tab.
 - **Batas prioritas:** Tinggi = top X% (default 20), Sedang = next Y% (default 30). Tinggi is also who gets the
   Konseling suggestion, so the two never disagree.
 - **Bobot faktor:**
   - *Sama rata* (default);
-  - *Penilaian pakar* (appears once an expert-ratings file exists);
   - *Berdasarkan data*;
   - *Atur sendiri*: eight numbers that only matter relative to each other.
 - **Tampilan:** show or hide the 0–100 score.
 - Links: **Cara perhitungan** and **Kembalikan ke bawaan** (restore defaults).
 
-### Cara perhitungan (`/cara-perhitungan`)
+### Cara perhitungan (`/metode`)
 The only page with the method. It is a plain document page that opens from the settings drawer and covers:
 - the summary;
 - the factors and their direction;
@@ -220,7 +214,7 @@ spk/pipeline.py      glue: student table → prediction → TOPSIS → rules
 spk/sensitivity.py   weight perturbation
 spk/validation.py    data mining 2: checks against measured anxiety
 spk/explain.py       plain-language view: priority level, score, main factors, action wording
-web/                 one page + JSON API (state.py loads everything once; app.py routes; static/; templates/)
+web/                 pages, public demo API, and the browser analysis worker
 ```
 
 ### 5.1 Data layer (`spk/data/`)
@@ -240,7 +234,7 @@ table plus name, description, DUMMY flag and validation report). Implementations
 - `synthetic_repository()` and `demo_repository()`: the two built-in sets;
 - `reference_repository()`: whichever the environment variables select
   (`SPK_REFERENCE_KIND=synthetic|table|questionnaire`, `SPK_REFERENCE_PATH=…`);
-- `from_upload()`: an uploaded file, with the format detected by its columns (max 5 MB, .csv/.xlsx only).
+- `from_upload()`: an uploaded file, with the format detected by its columns (max 5 MB, CSV, XLSX, or XLS in the browser).
 
 Nothing else in the app opens a file. Swapping synthetic data for questionnaire data, or later a database, means
 adding or choosing a repository; TOPSIS, the rules and the pages do not change.
@@ -338,8 +332,7 @@ method with no special cases.
 | Atur sendiri | any ≥ 0, rescaled |  |  |  |  |  |  |  | for trying scenarios |
 
 The data-based profile is fitted on **one half** of the held-out students (2,000) and evaluated on the **other half**
-(2,000), so it is never scored on the data it was fitted to. The expert profile appears once the ratings file
-exists; the template is `data/weights/expert_ratings_TEMPLATE.csv`.
+(2,000), so it is never scored on the data it was fitted to. For offline expert ratings, use `data/weights/expert_ratings_TEMPLATE.csv` and pass the computed weights to the custom profile.
 
 ### 5.5 Decision rules (`spk/recommend.py`)
 
@@ -418,30 +411,14 @@ This layer translates a ranking result; it never changes it.
   a lower value for a "makin tinggi" criterion, a higher value for a "makin rendah" one.
 
 ### 5.9 Web layer (`web/`)
-- **`state.py`** loads everything once at startup: the model, reference data, demo class, predictions for all
-  reference students, data-based weights and the validation results.
-  - Rankings are cached per (data set, weights, Tinggi share).
-  - Uploads are held in memory only, at most 10.
-- **`app.py`** is a small JSON API plus two pages:
-
-  | Route | Purpose |
-  |---|---|
-  | `GET /` | The page shell (`static/index.html`) |
-  | `GET /api/meta` | Sources, weight profiles, form fields, defaults |
-  | `GET /api/kelas` | The ranked list with level, score, main factor and short action, plus the summary counts |
-  | `GET /api/siswa/{id}` | The drawer content: level, score, rank, main factors, actions, per-factor breakdown, class comparison |
-  | `POST /api/cek` | Single-student analysis; inputs validated with readable errors |
-  | `POST /api/unggah` | Upload a class |
-  | `GET /ekspor.csv` | Flagged students |
-  | `GET /cara-perhitungan` | The method page |
-
-  Settings travel as query parameters (`src`, `bobot`, `w_C1..w_C8`, `tinggi`, `sedang`).
-- **`static/app.js`** (plain JavaScript, no framework or build step) renders the list and the drawer. It keeps search,
-  filter and sort in memory so they survive the drawer, and stores settings in `localStorage`. It handles the
-  keyboard: `/`, Enter, ↑/↓, Esc.
-- **`static/style.css`:** one typeface (the system UI font), a light neutral palette and colour only for priority.
-  There are no gradients, shadows-as-decoration, icons or emoji. Brand colours can be added later through the CSS
-  variables at the top.
+- **`app.py`** serves the homepage, class page, method page, and privacy notice. The public JSON API provides the screening
+  question definitions and synthetic demo and reference data. The hosting health endpoint is `/healthz`.
+- **`analysis.py`** builds rankings, details, screening results, and CSV exports from the shared `spk/` pipeline.
+- **`site/analysis-worker.js`** runs **`browser.py`** in a per-tab Pyodide worker. The worker reads selected files,
+  evaluates the model, and retains validated rows and results in memory for the active session. **`build_browser.py`**
+  packages the Python modules and synthetic data and exports the Random Forest tree arrays.
+- **`site/kelas.js`** renders the class list, filters, and student drawer. It writes display, threshold, and weight
+  preferences to `localStorage`. **`site/site.js`** renders the screening form and result.
 
 ## 6. A full example: the demo class
 
@@ -580,7 +557,8 @@ finished documents in `deliverables/` are unchanged. To rebuild them, check out 
   referral threshold is absolute, so truly high-risk students are flagged in any class.
 - **Weights.** Equal weights are a neutral placeholder. The expert-ratings file is the intended replacement, after
   consulting BK teachers and a psychologist.
-- **Uploads live in memory.** They disappear when the server restarts, which is intended for privacy.
+- **Student data stays in the tab.** Ending the session, reloading, or closing the tab clears app data. CSV downloads
+  and printouts remain under the user’s control.
 
 ---
 
@@ -603,15 +581,15 @@ SPKDM/
 │       ├── repository.py        StudentRepository + implementations
 │       ├── questionnaire.py     Google Form export → student table
 │       └── questionnaire_mapping.json
-├── web/                         Starlette app: app.py (JSON API), state.py, static/ (index.html, app.js, style.css), templates/method.html
-├── scripts/                     train_model.py, make_demo_class.py
+├── web/                         Starlette pages, synthetic demo API, and browser analysis
+├── scripts/                     train_model.py, make_demo_class.py, build_browser.py
 ├── data/
 │   ├── synthetic/               students_synthetic.csv (20,000, synthetic)
 │   ├── demo/                    demo_class_DUMMY.csv (12, DUMMY)
 │   ├── questionnaire/           sample_export_SYNTHETIC.csv; private/ for real exports (git-ignored)
 │   └── weights/                 expert_ratings_TEMPLATE.csv
 ├── models/                      rf_anxiety.joblib, model_card.json
-├── tests/                       58 tests
+├── tests/                       Python test suite
 ├── docs/                        this file, hand-calculation.md, questionnaire-format.md
 ├── code/                        team notebooks, weeks 5–8
 ├── deliverables/                coursework documents (unchanged)

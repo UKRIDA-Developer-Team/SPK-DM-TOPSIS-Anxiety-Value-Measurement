@@ -4,7 +4,7 @@ The app accepts real data in three ways:
 
 1. **Student table** (CSV/Excel), already in the app's format. This is the simplest.
 2. **Google Form export** of the team's questionnaire. It is converted automatically.
-3. **Expert weight ratings** (CSV), for the "Penilaian pakar" weight profile.
+3. **Expert weight ratings** (CSV), for offline weight studies.
 
 All student data goes through `spk/data/schema.py`. TOPSIS and the model only ever see the student table.
 
@@ -41,7 +41,7 @@ Notes on how the table is used:
 
 ## 2. Google Form export
 
-Upload the CSV or Excel export straight from Google Forms. The converter is `spk/data/questionnaire.py`.
+Import the CSV or Excel export straight from Google Forms. The browser runs the converter in `spk/data/questionnaire.py`.
 
 1. **Finds the columns** using `spk/data/questionnaire_mapping.json`. Each item has one or more "contains" rules,
    matched case-insensitively against the column headers. If a question's wording changes, edit `contains` in that
@@ -127,10 +127,9 @@ guru-bk-1,3,2,5,4,3,3,3,5
 psikolog-1,2,2,5,4,3,3,4,5
 ```
 
-The weight is calculated as w_j = mean rating of criterion j ÷ sum of all means. Save the file as
-`data/weights/expert_ratings.csv` and the "Penilaian pakar" profile becomes available in the app. Its agreement with
-measured anxiety is then added to the validation table automatically. A template is at
-`data/weights/expert_ratings_TEMPLATE.csv`.
+The weight is calculated as w_j = mean rating of criterion j ÷ sum of all means. Use
+`data/weights/expert_ratings_TEMPLATE.csv` with `spk.weights.expert_ratings()` for offline analysis. Enter the resulting
+weights under **Atur sendiri** in the class settings.
 
 Criteria codes: C1 study hours · C2 report grade · C3 predicted anxiety · C4 sleep hours · C5 exercise days ·
 C6 financial stress · C7 family expectation · C8 burnout.

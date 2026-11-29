@@ -17,7 +17,7 @@ from spk.inference import TrainedModel
 ROOT = Path(__file__).resolve().parents[1]
 MAX_CACHE = 24
 
-PROFILE_LABELS = {"equal": "Sama rata", "expert": "Penilaian pakar", "data": "Berdasarkan data", "custom": "Atur sendiri"}
+PROFILE_LABELS = {"equal": "Sama rata", "data": "Berdasarkan data", "custom": "Atur sendiri"}
 
 
 @dataclass
@@ -124,8 +124,7 @@ class AppState:
         return SensitivitySummary(stability=stab, per_criterion=rows)
 
     def available_profiles(self) -> dict[str, bool]:
-        return {"equal": True, "expert": False, "data": self.data_weights is not None,
-                "custom": True}
+        return {"equal": True, "data": self.data_weights is not None, "custom": True}
 
     def profile(self, key: str, custom: dict[str, float] | None = None) -> dict[str, float]:
         if key == "data" and self.data_weights:

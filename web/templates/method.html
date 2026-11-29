@@ -123,12 +123,11 @@
   <div class="scroll"><table>
     <tr><th>Profil</th>{% for c in criteria %}<th>{{ c.code }}</th>{% endfor %}</tr>
     <tr><td>{{ profiles.equal }} (bawaan)</td>{% for c in criteria %}<td>{{ equal | num(3) }}</td>{% endfor %}</tr>
-    {% if expert_weights %}<tr><td>{{ profiles.expert }}</td>{% for c in criteria %}<td>{{ expert_weights[c.key] | num(3) }}</td>{% endfor %}</tr>{% endif %}
     {% if data_weights %}<tr><td>{{ profiles.data }}</td>{% for c in criteria %}<td>{{ data_weights[c.key] | num(3) }}</td>{% endfor %}</tr>{% endif %}
   </table></div>
   <ul class="muted">
     <li>Sama rata: sesuai notebook kelompok, karena belum ada penilaian pakar.</li>
-    <li>Penilaian pakar: rata-rata nilai 1–5 dari guru BK/psikolog per faktor, dibagi jumlahnya (<code>data/weights/expert_ratings.csv</code>){% if not expert_weights %}; belum tersedia{% endif %}.</li>
+    <li>Bobot dari penilaian pakar dapat dihitung di luar aplikasi dan dimasukkan melalui pilihan Atur sendiri.</li>
     <li>Berdasarkan data: sebanding dengan |korelasi Spearman| tiap faktor dengan kecemasan terukur, dihitung pada separuh data uji.</li>
     <li>Atur sendiri: angka bebas ≥ 0, dinormalkan agar berjumlah 1.</li>
   </ul>

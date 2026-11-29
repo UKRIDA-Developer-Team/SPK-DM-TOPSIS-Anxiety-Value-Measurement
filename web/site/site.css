@@ -120,17 +120,21 @@
 .inbox .t b { font-weight: 500; } .inbox .t time { color: var(--muted); font-size: 13px; }
 .inbox .t span { grid-column: 2 / -1; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .convo { display: grid; min-width: 0; align-content: start; }
-.hero__window .d-chat { display: grid; gap: 8px; align-content: start; padding: 14px 18px; font-size: 14px; }
-.d-msg { max-width: 86%; padding: 10px 14px; border-radius: 16px; line-height: 1.45; }
-.d-msg--me { justify-self: end; background: #e8f0e5; border-bottom-right-radius: 6px; }
-.d-msg--bot { background: var(--ink); color: #f3f7f2; border-bottom-left-radius: 6px; }
-.d-msg small { display: inline; margin-left: 8px; font-size: 13px; opacity: .7; white-space: nowrap; }
-.d-msg--me small { display: none; }
-.d-tool { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
-.d-tool::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; }
-.acts { display: flex; gap: 16px; font-size: 13px; font-weight: 500; color: var(--action); }
-.acts span { text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 639px) { .d-win__body { grid-template-columns: 1fr; } .inbox { display: none; } .hero__window .d-win__bar .sp ~ span { display: none; } .hero__window .d-tool, .hero__window .d-msg small, .hero__window .acts { display: none; } .hero__window .d-msg { font-size: 13px; } }
+.d-preview { display: grid; align-content: start; gap: 8px; padding: 14px 18px; font-size: 14px; }
+.d-example { display: grid; gap: 3px; padding: 10px 14px; border-radius: 10px; background: #e8f0e5; }
+.d-example:first-child { background: var(--ink); color: #f3f7f2; }
+.d-example span { font-size: 13px; }
+main > #fitur.section { height: auto; min-height: 0; }
+main > #fitur > .wrap { height: auto; }
+#fitur .grid { row-gap: var(--s-7); }
+#fitur .panel { --p-h: 272px; }
+.feature-stage { position: relative; display: grid; place-items: center; padding: 24px; min-height: inherit; }
+.feature-stage > .feature-preview { position: static; width: min(100%, 380px); }
+@media (max-width: 639px) {
+  .d-win__body { grid-template-columns: 1fr; }
+  .inbox, .hero__window .d-win__bar .sp ~ span { display: none; }
+  .d-preview { padding: 12px; }
+}
 
 /* the close's name, hand-set per width so it runs line to line (sections-library.md, close-word) */
 .close--word .close__word { font-size: min(calc(20vw - 33px), 254px); white-space: nowrap; line-height: 1.05; overflow: visible; }

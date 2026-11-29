@@ -39,9 +39,6 @@
 </style>
 <link rel="stylesheet" href="assets/ui/base.css">
 <link rel="stylesheet" href="assets/ui/window/fragment.css">
-<link rel="stylesheet" href="assets/ui/notify/fragment.css">
-<link rel="stylesheet" href="assets/ui/checklist/fragment.css">
-<link rel="stylesheet" href="assets/ui/stat/fragment.css">
 <link rel="stylesheet" href="assets/ui/toggles/fragment.css">
 <link rel="stylesheet" href="assets/diagrams/diagram.css">
 <link rel="stylesheet" href="site.css">
@@ -53,9 +50,6 @@
 <link rel="modulepreload" href="assets/moments/liquid-type/moment.js">
 <link rel="modulepreload" href="assets/moments/counter-rolls/moment.js">
 <style>
-  #fitur .panel { --p-h: 300px; }
-  @media (min-width: 1024px) and (max-width: 1279px) { #fitur .panel { --p-h: 250px; } }
-  @media (max-width: 639px) { #fitur .panel { --p-h: 136px; } }
   @media (min-width: 640px) and (max-width: 1023px) { #skrining { --h: 2 } }
 </style>
 </head>
@@ -90,9 +84,9 @@
             <a class="menu-card span-3 start-10" href="kelas">
               <div class="panel">
                 <div class="stage stage--fade-br"><div class="at-corner" style="--ax:24px;--ay:24px">
-                  <div class="ui ui-panel menu-peek" role="img" aria-label="Daftar kelas dengan tiga siswa prioritas tinggi">
-                    <div class="ui-head"><div class="ui-title">XI IPA 2</div><span class="ui-spacer"></span><div class="ui-meta">36 siswa</div></div>
-                    <ul class="peek-rows"><li><b>11-04</b><span class="lvl lvl--t">Tinggi</span></li><li><b>11-08</b><span class="lvl lvl--t">Tinggi</span></li><li><b>11-09</b><span class="lvl lvl--s">Sedang</span></li></ul>
+                  <div class="ui ui-panel menu-peek" role="img" aria-label="Tiga siswa prioritas tinggi dari kelas contoh">
+                    <div class="ui-head"><div class="ui-title">Kelas contoh</div><span class="ui-spacer"></span><div class="ui-meta">12 siswa</div></div>
+                    <ul class="peek-rows"><li><b>DUMMY-04</b><span class="lvl lvl--t">Tinggi</span></li><li><b>DUMMY-08</b><span class="lvl lvl--t">Tinggi</span></li><li><b>DUMMY-09</b><span class="lvl lvl--t">Tinggi</span></li></ul>
                   </div>
                 </div></div>
               </div>
@@ -120,28 +114,27 @@
   <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text">
       <div class="hero__c">
-        <a class="pill" href="#cara-kerja"><span>Kuesioner siswa SMA sedang dikumpulkan</span></a>
+        <a class="pill" href="#cara-kerja"><span>Model berbasis data sintetis</span></a>
         <h1 id="hero-h">Skrining kecemasan untuk guru BK</h1>
         <p class="hero__lead">Jawab 17 pertanyaan tentang belajar, tidur dan tekanan seorang siswa. low-cortisol memperkirakan tingkat kecemasannya dan menyarankan langkah berikutnya, tanpa menanyakan gejala.</p>
         <div class="btn-row"><a class="btn btn--primary" href="#skrining">Skrining satu siswa</a><a class="btn btn--secondary" href="kelas">Coba kelas contoh</a></div>
       </div>
-      <div class="hero__window" data-fx="silk-folds" data-fx-seed="11" role="img" aria-label="low-cortisol menilai satu siswa dari 17 jawaban dan menyarankan konseling">
+      <div class="hero__window" data-fx="silk-folds" data-fx-seed="11" role="img" aria-label="Contoh hasil dari kuesioner lima langkah dengan skor, faktor utama dan saran">
         <div class="ly-piece d-win" aria-hidden="true">
-          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span><b>Siswa 11-04</b> · XI IPA 2</span><span class="sp"></span><span>17 dari 17 jawaban</span></div>
+          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span><b>Contoh hasil skrining</b></span><span class="sp"></span><span>17 dari 17 jawaban</span></div>
           <div class="d-win__body">
             <div class="inbox">
-              <div class="q">Cari kode siswa</div>
-              <div class="t is-on"><i style="background:#f2c6b4">04</i><b>Siswa 11-04</b><time>Skor 87</time><span>Kelelahan tinggi, tekanan keuangan</span></div>
-              <div class="t"><i style="background:#cfe3c3">08</i><b>Siswa 11-08</b><time>Skor 71</time><span>Kelelahan tinggi</span></div>
-              <div class="t"><i style="background:#d9e6ef">03</i><b>Siswa 11-03</b><time>Skor 50</time><span>Jam belajar tinggi</span></div>
+              <div class="q">Langkah kuesioner</div>
+              <div class="t"><i style="background:#cfe3c3">1</i><b>Siswa</b><span>Usia dan nilai rapor</span></div>
+              <div class="t"><i style="background:#cfe3c3">2</i><b>Belajar</b><span>Waktu belajar dan tugas</span></div>
+              <div class="t"><i style="background:#cfe3c3">3</i><b>Tidur dan aktivitas</b><span>Tidur, olahraga, dan uang saku</span></div>
+              <div class="t"><i style="background:#cfe3c3">4</i><b>Tekanan</b><span>Sekolah dan keluarga</span></div>
+              <div class="t"><i style="background:#cfe3c3">5</i><b>Kelelahan</b><span>Kegiatan dan motivasi</span></div>
             </div>
-            <div class="convo">
-              <div class="d-chat" data-ly-steps="900">
-                <div class="d-msg d-msg--me">Tidur 5,5 jam, lelah karena banyak kegiatan, uang saku sering kurang.<small>Jawaban guru BK</small></div>
-                <div class="d-tool" data-step>Membandingkan dengan 20.000 data pembanding</div>
-                <div class="d-msg d-msg--bot" data-step>Prioritas tinggi, skor 87. Kelelahan 6,1 (median 1,8). Pertimbangkan rujukan.<small>Bukan diagnosis</small></div>
-                <div class="acts" data-step><span>Jadwalkan konseling</span><span>Cetak hasil</span></div>
-              </div>
+            <div class="d-preview" data-ly-steps="450">
+              <div class="d-example"><b>Prioritas sedang</b><span>Skor 58,4 dari 100 · perkiraan kecemasan 3,4 dari 10</span></div>
+              <div class="d-example" data-step><b>Faktor utama</b><span>Olahraga 1,5 hari per minggu · median pembanding 3 hari</span></div>
+              <div class="d-example" data-step><b>Saran tindak lanjut</b><span>Ajak siswa mengikuti kegiatan fisik terjadwal.</span></div>
             </div>
           </div>
         </div>
@@ -154,42 +147,40 @@
       <div class="grid">
         <h2 class="span-5" id="kelas-h">Satu kelas, diurutkan dari yang paling perlu ditemui</h2>
         <div class="span-6 start-7 stack-4">
-          <p>Unggah ekspor Google Form kelas Anda. Setiap siswa mendapat skor 0–100, tingkat prioritas dan alasannya; klik satu kode untuk melihat faktor dan saran.</p>
+          <p>Impor tabel siswa atau ekspor Google Form. Klik kode siswa untuk melihat skor, faktor utama, dan saran tindak lanjut.</p>
           <p><a class="link" href="kelas">Buka analisis kelas</a></p>
         </div>
       </div>
-      <div class="ui app fill" role="img" aria-label="Daftar kelas XI IPA 2 dengan panel siswa 11-04 terbuka: prioritas tinggi, faktor utama dan saran" data-ui-pause-host>
-        <div class="app__pane app__pane--list" data-ui-loop>
-          <div class="ui ui-panel ui-win" data-ui="window" data-open="Antre" data-work="Dinilai" data-done="Selesai">
+      <div class="ui app fill" role="img" aria-label="Kelas contoh dengan 12 siswa sintetis. Panel DUMMY-04 menunjukkan prioritas tinggi, faktor utama dan saran.">
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win">
             <div class="ui-win__bar">
               <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="ui-win__crumb"><span class="mark" data-mark="ring" aria-hidden="true"></span>Kelas <i>/</i> <b>XI IPA 2</b></span>
+              <span class="ui-win__crumb"><span class="mark" data-mark="ring" aria-hidden="true"></span>Kelas <i>/</i> <b>Kelas contoh</b></span>
               <span class="ui-spacer"></span>
               <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Cari</span><span class="ui-kbd">/</span></span>
             </div>
             <div class="ui-win__body">
               <nav class="ui-win__side" aria-hidden="true">
-                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h6"/></svg>Semua<em>36</em></span>
-                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.5"/><path d="M8 11h.01"/></svg>Tinggi<em>7</em></span>
-                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/></svg>Sedang<em>11</em></span>
-                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Rendah<em>18</em></span>
-                <span class="ui-win__label">Kelas</span>
-                <span class="ui-win__nav"><span class="ui-win__hash">#</span>XI IPA 1</span>
-                <span class="ui-win__nav"><span class="ui-win__hash">#</span>XI IPS 3</span>
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h6"/></svg>Semua<em>12</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.5"/><path d="M8 11h.01"/></svg>Tinggi<em>3</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/></svg>Sedang<em>3</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Rendah<em>6</em></span>
+                <span class="ui-win__nav"><span class="ui-win__hash">+</span>Hanya rujukan<em>2</em></span>
               </nav>
               <div class="ui-win__main">
-                <div class="ui-win__cols" aria-hidden="true"><span>Siswa</span><span>Faktor utama</span><span>Status</span><span>Skor</span></div>
+                <div class="ui-win__cols" aria-hidden="true"><span>Siswa</span><span>Faktor utama</span><span>Prioritas</span><span>Skor</span></div>
                 <ul class="ui-win__rows">
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">04</span><span class="ui-win__who">Siswa 11-04</span><span class="ui-win__sub">Kelelahan tinggi · tekanan keuangan</span><span class="ui-win__st is-you" data-st>Rujuk</span><span class="ui-win__age">87</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">08</span><span class="ui-win__who">Siswa 11-08</span><span class="ui-win__sub">Kelelahan tinggi</span><span class="ui-win__st is-done" data-st>Selesai</span><span class="ui-win__age">71</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">09</span><span class="ui-win__who">Siswa 11-09</span><span class="ui-win__sub">Kelelahan tinggi</span><span class="ui-win__st is-done" data-st>Selesai</span><span class="ui-win__age">60</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">11</span><span class="ui-win__who">Siswa 11-11</span><span class="ui-win__sub">Kelelahan tinggi</span><span class="ui-win__st" data-st>Antre</span><span class="ui-win__age">58</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">03</span><span class="ui-win__who">Siswa 11-03</span><span class="ui-win__sub">Jam belajar tinggi</span><span class="ui-win__st" data-st>Antre</span><span class="ui-win__age">50</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">02</span><span class="ui-win__who">Siswa 11-02</span><span class="ui-win__sub">Tekanan keuangan</span><span class="ui-win__st" data-st>Antre</span><span class="ui-win__age">49</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">10</span><span class="ui-win__who">Siswa 11-10</span><span class="ui-win__sub">Kelelahan tinggi</span><span class="ui-win__st" data-st>Antre</span><span class="ui-win__age">48</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">12</span><span class="ui-win__who">Siswa 11-12</span><span class="ui-win__sub">Jarang berolahraga</span><span class="ui-win__st" data-st>Antre</span><span class="ui-win__age">42</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">07</span><span class="ui-win__who">Siswa 11-07</span><span class="ui-win__sub">Jarang berolahraga</span><span class="ui-win__st" data-st>Antre</span><span class="ui-win__age">38</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">06</span><span class="ui-win__who">Siswa 11-06</span><span class="ui-win__sub">Tekanan keuangan</span><span class="ui-win__st" data-st>Antre</span><span class="ui-win__age">38</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="1">04</span><span class="ui-win__who">DUMMY-04</span><span class="ui-win__sub">Kelelahan tinggi</span><span class="ui-win__st is-you">Tinggi</span><span class="ui-win__age">87,1</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="3">08</span><span class="ui-win__who">DUMMY-08</span><span class="ui-win__sub">Kelelahan tinggi</span><span class="ui-win__st is-you">Tinggi</span><span class="ui-win__age">70,9</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="4">09</span><span class="ui-win__who">DUMMY-09</span><span class="ui-win__sub">Kelelahan tinggi</span><span class="ui-win__st is-you">Tinggi</span><span class="ui-win__age">60,1</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="2">11</span><span class="ui-win__who">DUMMY-11</span><span class="ui-win__sub">Kelelahan tinggi</span><span class="ui-win__st is-done">Sedang</span><span class="ui-win__age">57,8</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="5">03</span><span class="ui-win__who">DUMMY-03</span><span class="ui-win__sub">Jam belajar tinggi</span><span class="ui-win__st is-done">Sedang</span><span class="ui-win__age">49,9</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="3">02</span><span class="ui-win__who">DUMMY-02</span><span class="ui-win__sub">Tekanan keuangan</span><span class="ui-win__st is-done">Sedang</span><span class="ui-win__age">48,7</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="1">10</span><span class="ui-win__who">DUMMY-10</span><span class="ui-win__sub">Kelelahan tinggi</span><span class="ui-win__st">Rendah</span><span class="ui-win__age">48,3</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="4">12</span><span class="ui-win__who">DUMMY-12</span><span class="ui-win__sub">Jarang berolahraga</span><span class="ui-win__st">Rendah</span><span class="ui-win__age">41,9</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="2">07</span><span class="ui-win__who">DUMMY-07</span><span class="ui-win__sub">Jarang berolahraga</span><span class="ui-win__st">Rendah</span><span class="ui-win__age">37,7</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="5">06</span><span class="ui-win__who">DUMMY-06</span><span class="ui-win__sub">Tekanan keuangan</span><span class="ui-win__st">Rendah</span><span class="ui-win__age">37,6</span></li>
                 </ul>
               </div>
             </div>
@@ -197,10 +188,10 @@
         </div>
         <div class="app__pane app__pane--open">
           <div class="ui ui-panel lc-student">
-            <div class="ui-head"><div class="ui-title">Siswa 11-04</div><span class="ui-spacer"></span><span class="ui-meta">peringkat 1 dari 36</span></div>
+            <div class="ui-head"><div class="ui-title">DUMMY-04</div><span class="ui-spacer"></span><span class="ui-meta">peringkat 1 dari 12</span></div>
             <div class="lc-student__body">
               <p class="lc-level">Prioritas tinggi</p>
-              <p class="lc-sub">Skor 87,1 dari 100 · lebih tinggi dari 97% siswa di kelas ini</p>
+              <p class="lc-sub">Skor 87,1 dari 100 · lebih tinggi dari semua siswa lain di kelas ini</p>
               <p class="lc-label">Faktor utama</p>
               <ul class="lc-factors">
                 <li><b>Kelelahan tinggi</b><span>6,1 dari 10 · median kelas 1,8</span><i style="--k:.61"></i></li>
@@ -209,7 +200,7 @@
               </ul>
               <p class="lc-label">Saran</p>
               <ul class="lc-actions">
-                <li class="is-ref"><b>Pertimbangkan rujukan ke psikolog</b><span>Perkiraan kecemasannya termasuk 10% tertinggi.</span></li>
+                <li class="is-ref"><b>Pertimbangkan rujukan ke psikolog</b><span>Perkiraan kecemasannya melewati ambang rujukan model.</span></li>
                 <li><b>Jadwalkan konseling individual</b><span>Termasuk prioritas tinggi di kelas ini.</span></li>
                 <li><b>Bicarakan pola tidur</b><span>Jam tidurnya termasuk seperempat terendah.</span></li>
                 <li><b>Dampingi pengaturan waktu belajar</b><span>Jam belajarnya termasuk seperempat tertinggi.</span></li>
@@ -231,87 +222,70 @@
     </div>
   </section>
 
-  <section class="section g2" id="fitur" aria-labelledby="fitur-h">
+  <section class="section" id="fitur" aria-labelledby="fitur-h">
     <div class="wrap">
-      <div class="group">
-        <div class="section-head">
-          <h2 id="fitur-h">Yang dikerjakan low-cortisol. <span class="muted">Empat pekerjaan yang biasanya menyita waktu guru BK.</span></h2>
-        </div>
-        <div class="grid">
-          <article class="card card--row card--open span-6">
-            <h3>Menandai siswa untuk dirujuk</h3>
-            <p>Siswa dengan perkiraan kecemasan 4,53 atau lebih, 10% tertinggi, selalu diberi saran rujukan.</p>
-            <div class="panel" data-fx="silk-folds" data-fx-seed="21" data-fx-params='{"drift":0}'>
-              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:max(24px, 50% - 190px);--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)" data-ui-loop>
-                <div class="ui ui-notify" data-ui="notify">
-                  <ul class="ui-notify__list" data-notify-list>
-                    <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.5"/><path d="M8 11h.01"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Siswa 11-04 perlu dirujuk<time>baru</time></span><span class="ui-note__body">Perkiraan kecemasan 5,9 dari 10</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Buka</span></li>
-                    <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="3">08</span><span class="ui-note__text"><span class="ui-note__title">Siswa 11-08 prioritas tinggi<time>baru</time></span><span class="ui-note__body">Skor 71, kelelahan 5,4 dari 10</span></span></li>
-                    <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">36 siswa dinilai<time>baru</time></span><span class="ui-note__body">7 tinggi, 11 sedang, 18 rendah</span></span></li>
-                  </ul>
-                </div>
-              </div></div>
-            </div>
-          </article>
-          <article class="card card--row card--open span-6">
-            <h3>Membaca ekspor Google Form</h3>
-            <p>Kolom kuesioner dikenali sendiri; nama, sekolah dan tanggal lahir dibuang sebelum dihitung.</p>
-            <div class="panel" data-fx="silk-folds" data-fx-seed="34" data-fx-params='{"drift":0}'>
-              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:340px;--ax:max(24px, 50% - 170px);--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)">
-                <div class="ui ui-panel ui-checks" data-ui="checklist">
-                  <div class="ui-checks__head"><div class="ui-title">Ekspor kuesioner XI IPA 2</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>3 dari 5</div></div>
-                  <div class="ui-checks__bar"><i data-checks-bar style="--k:0.6"></i></div>
-                  <ul class="ui-checks__list">
-                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">17 kolom kuesioner dikenali</span></li>
-                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Data pribadi dibuang</span></li>
-                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">2 jawaban ganda dilewati</span></li>
-                    <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">1 jawaban seragam ditandai</span></li>
-                    <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">36 siswa siap dinilai</span></li>
-                  </ul>
-                </div>
-              </div></div>
-            </div>
-          </article>
-        </div>
-      </div>
+      <div class="section-head"><h2 id="fitur-h">Fitur analisis kelas</h2></div>
       <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>Menandai siswa untuk dirujuk</h3>
+          <p>Saran rujukan muncul saat perkiraan kecemasan mencapai ambang model. Gunakan filter Hanya rujukan untuk melihat siswa yang ditandai.</p>
+          <div class="panel" data-fx="silk-folds" data-fx-seed="21" data-fx-params='{"drift":0}'>
+            <div class="stage feature-stage">
+              <div class="ui ui-panel ui-toggles feature-preview">
+                <div class="ui-head"><div class="ui-title">Hanya rujukan</div><span class="ui-spacer"></span><span class="ui-meta">2 siswa</span></div>
+                <ul class="ui-toggles__list">
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">DUMMY-04</span><span class="ui-tg__sub">Pertimbangkan rujukan ke psikolog</span></span><span class="lvl lvl--t">Tinggi</span></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">DUMMY-08</span><span class="ui-tg__sub">Pertimbangkan rujukan ke psikolog</span></span><span class="lvl lvl--t">Tinggi</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>Membaca ekspor Google Form</h3>
+          <p>Impor CSV atau Excel langsung di peramban. Setelah berkas dibaca, lihat jumlah siswa yang dimuat dan ringkasan respons yang dilewati atau terdeteksi seragam.</p>
+          <div class="panel" data-fx="silk-folds" data-fx-seed="34" data-fx-params='{"drift":0}'>
+            <div class="stage feature-stage">
+              <div class="ui ui-panel ui-toggles feature-preview">
+                <div class="ui-head"><div class="ui-title">Ringkasan impor</div><span class="ui-spacer"></span><span class="ui-meta">Contoh</span></div>
+                <ul class="ui-toggles__list">
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Siswa dimuat</span></span><span class="ui-meta">36</span></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Respons duplikat dilewati</span></span><span class="ui-meta">2</span></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Respons seragam</span></span><span class="ui-meta">1</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </article>
         <article class="card card--row card--open span-6">
           <h3>Membandingkan dengan median kelas</h3>
           <p>Setiap faktor utama ditulis dengan nilai siswa dan median kelasnya, sehingga alasannya bisa dijelaskan.</p>
           <div class="panel" data-fx="silk-folds" data-fx-seed="47" data-fx-params='{"drift":0}'>
-            <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:48px;--ay-sm:24px">
-              <div class="ui ui-panel ui-stat" data-ui="stat" data-from="1.8" data-to="6.1" data-ui-opts='{"fill":true}'>
-                <div class="ui-stat__head">
-                  <div class="ui-stat__top"><span class="ui-stat__label">Kelelahan · Siswa 11-04</span><span class="ui-stat__range">XI IPA 2</span></div>
-                  <div class="ui-stat__line"><span class="ui-stat__num" data-stat-num>6,1</span><span class="ui-chip ui-chip--plain ui-stat__delta">+4,3</span><span class="ui-stat__sub">median kelas 1,8</span></div>
-                </div>
-                <div class="ui-stat__chart">
-                  <svg class="ui-stat__svg" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
-                    <path class="ui-stat__grid" d="M0 30.5H400M0 60.5H400M0 90.5H400"/>
-                    <path class="ui-stat__cover" fill-rule="evenodd" d=""/>
-                    <g class="ui-stat__bars"><rect rx="3" x="0.00" y="98" width="21.14" height="22"/><rect rx="3" x="29.14" y="92" width="21.14" height="28"/><rect rx="3" x="58.29" y="96" width="21.14" height="24"/><rect rx="3" x="87.43" y="88" width="21.14" height="32"/><rect rx="3" x="116.57" y="90" width="21.14" height="30"/><rect rx="3" x="145.71" y="84" width="21.14" height="36"/><rect rx="3" x="174.86" y="86" width="21.14" height="34"/><rect rx="3" x="204.00" y="80" width="21.14" height="40"/><rect rx="3" x="233.14" y="76" width="21.14" height="44"/><rect rx="3" x="262.29" y="70" width="21.14" height="50"/><rect rx="3" x="291.43" y="62" width="21.14" height="58"/><rect rx="3" x="320.57" y="54" width="21.14" height="66"/><rect rx="3" x="349.71" y="44" width="21.14" height="76"/><rect rx="3" x="378.86" y="16" width="21.14" height="104"/></g>
-                  </svg>
-                  <div class="ui-stat__axis" aria-hidden="true"><span>Terendah</span><span>Median</span><span>11-04</span></div>
-                </div>
+            <div class="stage feature-stage">
+              <div class="ui ui-panel ui-toggles feature-preview">
+                <div class="ui-head"><div class="ui-title">Kelelahan</div><span class="ui-spacer"></span><span class="ui-meta">Kelas contoh</span></div>
+                <ul class="ui-toggles__list">
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">DUMMY-04</span></span><span class="ui-meta">6,1 dari 10</span></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Median kelas</span></span><span class="ui-meta">1,8 dari 10</span></li>
+                </ul>
               </div>
-            </div></div>
+            </div>
           </div>
         </article>
         <article class="card card--row card--open span-6">
           <h3>Mengatur ambang dan bobot</h3>
-          <p>Ubah berapa persen kelas yang masuk prioritas tinggi, atau pakai bobot penilaian pakar.</p>
+          <p>Atur persentase kelas untuk prioritas tinggi dan sedang. Pilih bobot sama rata, berdasarkan data, atau atur sendiri.</p>
           <div class="panel" data-fx="silk-folds" data-fx-seed="58" data-fx-params='{"drift":0}'>
-            <div class="stage stage--fade-b"><div class="at-right to-edge" style="--ax:32px;--ay:48px;--ay-sm:24px">
-              <div class="ui ui-panel ui-toggles" data-ui="toggles">
-                <div class="ui-head"><div class="ui-title">Pengaturan prioritas</div><span class="ui-spacer"></span><div class="ui-meta" data-tg-count>3 dari 4 aktif</div></div>
+            <div class="stage feature-stage">
+              <div class="ui ui-panel ui-toggles feature-preview">
+                <div class="ui-head"><div class="ui-title">Pengaturan prioritas</div><span class="ui-spacer"></span><span class="ui-meta">Bawaan</span></div>
                 <ul class="ui-toggles__list">
-                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Tinggi untuk 20% teratas</span><span class="ui-tg__sub">Bisa diubah 5% sampai 50%</span></span><span class="ui-switch is-on" aria-hidden="true"><i></i></span></li>
-                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Bobot sama untuk 8 faktor</span><span class="ui-tg__sub">Atau bobot penilaian pakar</span></span><span class="ui-switch is-on" aria-hidden="true"><i></i></span></li>
-                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Saran rujukan</span><span class="ui-tg__sub">Perkiraan kecemasan 4,53 ke atas</span></span><span class="ui-switch is-on" aria-hidden="true"><i></i></span></li>
-                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Simpan jawaban di server</span><span class="ui-tg__sub">Tidak pernah, hilang saat ditutup</span></span><span class="ui-switch" aria-hidden="true"><i></i></span></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Prioritas tinggi</span></span><span class="ui-meta">20% teratas</span></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Prioritas sedang</span></span><span class="ui-meta">30% berikutnya</span></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Bobot faktor</span></span><span class="ui-meta">Sama rata</span></li>
                 </ul>
               </div>
-            </div></div>
+            </div>
           </div>
         </article>
       </div>
@@ -323,7 +297,7 @@
       <div class="grid grid--top fill">
         <div class="span-5 stack-6 skr-intro">
           <h2 id="skrining-h">Skrining satu siswa dalam 17 pertanyaan</h2>
-          <p>Isi dari jawaban kuesioner siswa atau saat sesi BK. Tidak ada nama yang dikirim dan jawaban tidak disimpan; hasilnya dibandingkan dengan 20.000 data pembanding.</p>
+          <p>Isi dari jawaban kuesioner siswa atau saat sesi BK. Jawaban diproses di tab ini dan dibandingkan dengan 20.000 data sintetis.</p>
           <div class="ui ui-panel skr-preview" role="img" aria-label="Contoh hasil skrining: prioritas sedang, faktor utama jarang berolahraga, saran kegiatan fisik terjadwal">
             <div class="ui-head"><div class="ui-title">Contoh hasil</div><span class="ui-spacer"></span><span class="ui-meta">Siswa 10-17</span></div>
             <div class="skr-preview__body">
@@ -371,7 +345,7 @@
           <div class="faq__item"><h3>Apakah hasilnya diagnosis?</h3><p>Bukan. Hasilnya alat bantu skrining untuk menentukan siapa yang ditemui lebih dulu. Keputusan tetap pada guru BK atau psikolog.</p></div>
           <div class="faq__item"><h3>Di mana data siswa diproses?</h3><p>Berkas, jawaban, dan hasil tetap di tab peramban Anda. Pilih Akhiri sesi, muat ulang halaman, atau tutup tab untuk menghapus data sesi dari aplikasi.</p></div>
           <div class="faq__item"><h3>Kenapa tidak ditanya gejala cemas?</h3><p>Agar siswa yang menyembunyikan gejala tetap terlihat. Perkiraan dibuat dari kebiasaan belajar, tidur, tekanan dan kelelahan.</p></div>
-          <div class="faq__item"><h3>Dari mana modelnya dilatih?</h3><p>Dari 16.000 baris data Kaggle mahasiswa. Model dilatih ulang dengan kuesioner siswa SMA setelah pengumpulan selesai.</p></div>
+          <div class="faq__item"><h3>Dari mana modelnya dilatih?</h3><p>Versi ini dilatih pada 16.000 baris dari dataset sintetis Kaggle. Rincian data dan hasil pengujian tersedia di halaman metode.</p></div>
         </div>
       </div>
     </div>
@@ -418,7 +392,7 @@
         <div class="span-2 footer__col"><h3>Metode</h3><ul><li><a href="#cara-kerja">Cara kerja</a></li><li><a href="metode">Perhitungan</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Pertanyaan</h3><ul><li><a href="#faq">Tanya jawab</a></li><li><a href="privasi">Privasi</a></li></ul></div>
       </div>
-      <div class="footer__notes t-small muted" id="catatan"><p>1. Survei I-NAMHS 2022, remaja Indonesia usia 10–17 tahun.</p><p>2. Diuji pada data Kaggle (kemungkinan sintetis): 2.000 baris uji untuk korelasi dan tangkapan, 20.000 baris untuk stabilitas. Uji ulang dengan kuesioner SMA sedang berjalan.</p><p>3. Rasio guru BK dan siswa menurut Permendikbud Nomor 111 Tahun 2014.</p></div>
+      <div class="footer__notes t-small muted" id="catatan"><p>1. Survei I-NAMHS 2022, remaja Indonesia usia 10–17 tahun.</p><p>2. Angka berasal dari data sintetis Kaggle. Korelasi dan tangkapan diuji pada 2.000 baris dengan bobot sama rata. Stabilitas dihitung pada 20.000 baris.</p><p>3. Rasio guru BK dan siswa menurut Permendikbud Nomor 111 Tahun 2014.</p></div>
       <div class="footer__legal">
         <span>&copy; 2026 low-cortisol &nbsp; <a href="privasi">Privasi</a></span>
         <div class="socials"></div>

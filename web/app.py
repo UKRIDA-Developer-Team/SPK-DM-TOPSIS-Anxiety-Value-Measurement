@@ -126,7 +126,7 @@ async def method(request: Request):
         "criteria": CRITERIA, "card": card, "val": st.validation, "profiles": PROFILE_LABELS,
         "comparison": list(st.comparison.values()) if st.comparison else None,
         "fairness": st.fairness, "sens": st.sensitivity_summary,
-        "equal": 1 / len(CRITERIA), "data_weights": st.data_weights, "expert_weights": None,
+        "equal": 1 / len(CRITERIA), "data_weights": st.data_weights,
         "importance": [(FEATURE_BY_KEY[k].label, v) for k, v in importance],
         "hand": topsis(HAND_X, HAND_W, HAND_KINDS), "hand_x": HAND_X, "hand_w": HAND_W, "hand_kinds": HAND_KINDS,
         "high": round(explain.DEFAULT_HIGH_SHARE * 100), "mid": round(explain.DEFAULT_MID_SHARE * 100),
