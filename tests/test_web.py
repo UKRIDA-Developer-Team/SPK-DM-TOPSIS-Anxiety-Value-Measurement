@@ -46,9 +46,11 @@ def loaded():
 
 
 def test_page_shell_has_no_method_jargon():
-    r = call("GET", "/")
-    html = r["body"].decode()
-    assert r["status"] == 200 and 'id="rows"' in html
+    landing = call("GET", "/")
+    assert landing["status"] == 200 and b"data-skr-form" in landing["body"]
+    listing = call("GET", "/kelas")
+    html = listing["body"].decode()
+    assert listing["status"] == 200 and 'id="rows"' in html
     for word in ("TOPSIS", "Cᵢ", "A⁺", "SPK"):
         assert word not in html
 
@@ -133,7 +135,9 @@ def test_upload_error_is_readable():
 
 
 def test_method_page():
-    r = call("GET", "/cara-perhitungan")
+    redirect = call("GET", "/cara-perhitungan")
+    assert redirect["status"] == 301 and redirect["headers"]["location"] == "/metode"
+    r = call("GET", "/metode")
     html = r["body"].decode()
     assert r["status"] == 200 and "TOPSIS" in html and "Validasi" in html
     for heading in ("Perbandingan algoritma", "Sensitivitas", "Pemeriksaan keadilan per gender"):

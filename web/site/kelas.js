@@ -95,7 +95,6 @@ async function init() {
   }
   showOffline(false);
   app.settings = loadSettings();
-  $("#ref-n").textContent = `${num(app.meta.reference.n)} siswa data pembanding`;
   if (!app.bound) { bind(); app.bound = true; }
   renderSatuForm();
   await loadClass();
@@ -144,6 +143,7 @@ function setMode(mode, { focus = false } = {}) {
 }
 
 function route() {
+  if (location.hash === "#unggah") { setMode("kelas"); openSettings(); return; }
   if (location.hash === "#satu-siswa") { setMode("satu"); return; }
   const m = location.hash.match(/^#siswa=(.+)$/);
   const id = m && decodeURIComponent(m[1]);
