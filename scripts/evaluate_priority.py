@@ -34,6 +34,14 @@ def labeled_responses(path: Path) -> pd.DataFrame:
     return clean.dropna(subset=[TARGET]).loc[:, [*FEATURE_KEYS, TARGET]]
 
 
+def exclude_seen_responses(fresh: pd.DataFrame, original: pd.DataFrame) -> tuple[pd.DataFrame, int]:
+    fields = [*FEATURE_KEYS, TARGET]
+    original_values = pd.MultiIndex.from_frame(original[fields])
+    fresh_values = pd.MultiIndex.from_frame(fresh[fields])
+    known = fresh_values.isin(original_values)
+    return fresh.loc[~known], int(known.sum())
+
+
 def profiles(state: AppState) -> dict[str, dict[str, float]]:
     equal = weights.equal()
     half_on_prediction = {
@@ -81,21 +89,56 @@ def compare_development(dev: pd.DataFrame, state: AppState, weight_profiles: dic
     }
 
 
+def compare_fresh(dev: pd.DataFrame, fresh: pd.DataFrame, state: AppState, weight_profiles: dict) -> dict:
+    candidate = retrain.fit_strategy("S1_real", state.model.model, dev, state.reference.frame)
+    candidate_prediction = model.predict(candidate, fresh)
+    current_prediction = model.predict(state.model, fresh)
+    current_matrix = criteria_matrix(fresh.assign(**{PREDICTION: current_prediction}))
+    current_ranking = topsis(current_matrix, weight_profiles["equal_topsis"], KINDS)
+    rankings = ranking_scores(fresh, candidate_prediction, weight_profiles)
+    rankings["current_model_equal_topsis"] = validation.ranking_agreement(
+        current_ranking.closeness, fresh[TARGET]
+    )
+    for scores in rankings.values():
+        if pd.isna(scores["spearman"]):
+            scores["spearman"] = None
+    return {
+        "responses": len(fresh),
+        "prediction_metrics": {
+            "real_data_forest": model.metrics(fresh[TARGET], candidate_prediction),
+            "current_model": model.metrics(fresh[TARGET], current_prediction),
+        },
+        "rankings": rankings,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("export", type=Path, help="Local Google Forms export with the anxiety-score items.")
+    parser.add_argument("--fresh", type=Path, help="Independently collected export for the fixed comparison.")
     args = parser.parse_args()
     responses = labeled_responses(args.export)
     dev, reserved = train_test_split(responses, test_size=0.2, random_state=model.SEED)
-    if len(dev) < 10:
-        parser.error("Five-fold evaluation requires at least two development responses per fold.")
-    state = AppState()
-    print(json.dumps({
+    summary = {
         "development_responses": len(dev),
         "reserved_responses": len(reserved),
         "seed": model.SEED,
-        "development": compare_development(dev, state, profiles(state)),
-    }, indent=2, allow_nan=False))
+    }
+    if args.fresh is None:
+        if len(dev) < 10:
+            parser.error("Five-fold evaluation requires at least two development responses per fold.")
+        state = AppState()
+        summary["development"] = compare_development(dev, state, profiles(state))
+    else:
+        fresh, seen = exclude_seen_responses(labeled_responses(args.fresh), responses)
+        if len(fresh) < 2:
+            parser.error(f"At least two fresh labeled responses are required after excluding {seen} exact matches.")
+        state = AppState()
+        summary["fresh"] = {
+            "exact_matches_excluded": seen,
+            **compare_fresh(dev, fresh, state, profiles(state)),
+        }
+    print(json.dumps(summary, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":

@@ -1,7 +1,8 @@
 import pandas as pd
 
+from scripts.evaluate_priority import exclude_seen_responses
 from spk import model, retrain
-from spk.criteria import TARGET
+from spk.criteria import FEATURE_KEYS, TARGET
 
 
 def test_compare_algorithms_runs_all_five(synthetic):
@@ -28,3 +29,15 @@ def test_retrain_selects_strategy_and_keeps_summary_aggregate(synthetic, trained
     assert summary["n_real"] == 45 and summary["n_holdout"] == 9
     assert retrained.card["strategy"] == summary["selected"]
     assert TARGET not in summary and "rows" not in summary
+
+
+def test_fresh_priority_evaluation_excludes_matching_values_under_new_ids(synthetic):
+    fields = [*FEATURE_KEYS, TARGET]
+    original = synthetic.frame.iloc[:2][fields]
+    fresh = synthetic.frame.iloc[[1, 2]][fields].copy()
+    fresh.index = ["follow-up-1", "follow-up-2"]
+
+    evaluation, excluded = exclude_seen_responses(fresh, original)
+
+    assert excluded == 1
+    assert evaluation.index.tolist() == ["follow-up-2"]
