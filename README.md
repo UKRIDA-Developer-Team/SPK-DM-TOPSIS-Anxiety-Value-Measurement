@@ -92,7 +92,15 @@ For an already formatted student table, use `SPK_REFERENCE_KIND=table` and skip 
 
 The evaluator reads the mapped questionnaire columns from the first worksheet. It trains the real-data Random Forest on development folds and compares equal-weight TOPSIS, the published data-based profile, TOPSIS with half the weight on predicted anxiety, and prediction alone. The seeded 80/20 split reserves one fifth of the labeled responses outside this comparison. Output contains aggregate metrics, and model fitting runs in memory.
 
-To test the fixed ranking options on an independently collected export, use the original workbook as the training source and supply the new export separately.
+When you have a single export, check the fixed ranking options on its reserved partition.
+
+```bash
+.venv/bin/python scripts/evaluate_priority.py data/questionnaire/private/export.xlsx --reserved
+```
+
+This fits the candidate on the development partition and compares it with the current model on responses from the same export. Treat the results as internal evidence. Once the reserved results have been viewed, keep further weight selection on the development partition.
+
+For an independent evaluation when a follow-up export is available, supply it separately.
 
 ```bash
 .venv/bin/python scripts/evaluate_priority.py data/questionnaire/private/export.xlsx \
