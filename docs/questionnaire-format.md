@@ -62,17 +62,18 @@ form, filled with generated answers.
 | agree5 | Sangat tidak setuju · Tidak setuju · Netral · Setuju · Sangat setuju |
 | psych5 | Tidak pernah · Pernah · Kadang-kadang · Sering · Sangat sering |
 | jajan5 | Tidak pernah · Pernah · Netral · Sering · Sangat sering |
-| late_night4 | Tidak pernah · 1 kali · 2-3 kali · 4-5 kali |
+| late_night4 | Tidak pernah · 1 kali · 2-3 kali · 4 kali atau lebih |
 | insufficient4 | Tidak pernah · Jarang · Kadang-kadang · Sering |
-| late_tasks4 | Tidak pernah · 1 · 2-3 · 4-5 |
+| late_tasks4 | Tidak pernah · 1 · 2-3 · 4 tugas atau lebih |
 
 On every scale, `unit(code) = (code − 1) / (n − 1)` maps an answer to the range 0–1.
+For the two four-level count scales, the top band includes older `4-5` and `>5` options.
 
 ### From questions to features
 
 | Feature | Question(s) in the form | Conversion |
 |---|---|---|
-| `age` | Tanggal lahir; Timestamp | whole years between birth date and the day the form was filled in |
+| `age` | Tanggal lahir and Timestamp | completed calendar years on the submission date |
 | `gender` | Jenis kelamin | "Laki-laki (Male)" → Male, "Perempuan (Female)" → Female |
 | `study_hours_per_day` | Rata-rata jam belajar per hari (1st column with this title) | "3 jam 30 menit" → 3.5; "Dibawah 30 menit" → 0.25 |
 | `academic_performance` | Nilai rata-rata rapor terakhir | number 0–100 |
@@ -94,21 +95,24 @@ organisations, …) are not used by the current model. They stay in the raw expo
 - A required question cannot be found → the upload is rejected with the missing item names (e.g. `gender`).
 - An answer cannot be parsed (e.g. a typo in an option) → that value becomes empty, and the row is dropped and
   listed in the report.
+- Year-first Excel dates and day-first form dates can appear in the same column. A blank timestamp uses the current
+  date. An unreadable timestamp supplied in the export leaves the age invalid.
 - Questions that appear twice under the same title (study hours, task deadlines) are told apart by their position
   (`occurrence` in the mapping file).
 
-### Using the real export as the reference data
+### Evaluating a private export locally
 
 ```bash
 mkdir -p data/questionnaire/private          # git-ignored: real answers never enter the repository
 cp ~/Downloads/export.csv data/questionnaire/private/
 export SPK_REFERENCE_KIND=questionnaire
 export SPK_REFERENCE_PATH=data/questionnaire/private/export.csv
-.venv/bin/python scripts/train_model.py      # retrain the model on the real answers (needs the 5 anxiety items)
-.venv/bin/python -m uvicorn web.app:app --port 8000
+.venv/bin/python scripts/evaluate_model.py "$SPK_REFERENCE_PATH"
+.venv/bin/python scripts/train_model.py --stage real --dry-run
 ```
 
-For a student table instead of a raw export, use `SPK_REFERENCE_KIND=table`.
+These commands require responses with a questionnaire-derived target score or a labeled student table. For a
+student table, use `SPK_REFERENCE_KIND=table`. The hosted app uses the public synthetic model and reference data.
 
 ---
 

@@ -11,9 +11,13 @@
     "agree5": ["Sangat tidak setuju", "Tidak setuju", "Netral", "Setuju", "Sangat setuju"],
     "psych5": ["Tidak pernah", "Pernah", "Kadang-kadang", "Sering", "Sangat sering"],
     "jajan5": ["Tidak pernah", "Pernah", "Netral", "Sering", "Sangat sering"],
-    "late_night4": ["Tidak pernah", "1 kali", "2-3 kali", "4-5 kali"],
+    "late_night4": ["Tidak pernah", "1 kali", "2-3 kali", "4 kali atau lebih"],
     "insufficient4": ["Tidak pernah", "Jarang", "Kadang-kadang", "Sering"],
-    "late_tasks4": ["Tidak pernah", "1", "2-3", "4-5"]
+    "late_tasks4": ["Tidak pernah", "1", "2-3", "4 tugas atau lebih"]
+  },
+  "scale_aliases": {
+    "late_night4": {"4-5 kali": "4 kali atau lebih", ">5 kali": "4 kali atau lebih"},
+    "late_tasks4": {"4-5": "4 tugas atau lebih", ">5": "4 tugas atau lebih"}
   },
   "value_maps": {
     "gender": {"Laki-laki (Male)": "Male", "Laki-laki": "Male", "Male": "Male",

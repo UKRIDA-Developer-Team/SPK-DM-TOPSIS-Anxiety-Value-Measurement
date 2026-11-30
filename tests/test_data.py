@@ -81,6 +81,48 @@ def test_questionnaire_conversion_first_row():
     assert first[TARGET] == pytest.approx(6.5)
 
 
+def test_questionnaire_dates_parse_mixed_formats_without_swapping_iso_month_and_day():
+    raw = pd.Series(["2026-09-07 14:23:05.125000", "06/09/2026 13:04:05", "2026-09-08", "invalid"])
+    parsed = questionnaire.parse_dates(raw, dayfirst=True)
+    assert parsed.iloc[:3].tolist() == [
+        pd.Timestamp("2026-09-07 14:23:05.125000"),
+        pd.Timestamp("2026-09-06 13:04:05"),
+        pd.Timestamp("2026-09-08"),
+    ]
+    assert pd.isna(parsed.iloc[3])
+
+
+def test_excel_import_accepts_above_five_answers_and_counts_birthday():
+    raw = questionnaire.read_export(SAMPLE_EXPORT_PATH).iloc[[0]].copy()
+    mapping = questionnaire.load_mapping()
+    columns, _ = questionnaire.find_columns(list(raw.columns), mapping)
+    raw[columns["timestamp"]] = pd.Timestamp("2026-09-07 14:23:05.125000")
+    raw[columns["birth_date"]] = pd.Timestamp("2012-09-07")
+    raw[columns["late_night"]] = ">5 kali"
+    raw[columns["late_tasks"]] = "> 5"
+    workbook = io.BytesIO()
+    raw.to_excel(workbook, index=False)
+
+    imported = from_upload(workbook.getvalue(), "example.xlsx")
+    record = imported.frame.iloc[0]
+    assert record["age"] == 14
+    assert record["stress_level"] == pytest.approx(10 * (3 / 4 + 1 / 3 + 1 + 1) / 4)
+    assert imported.report["unparsed_answers"] == {}
+
+
+def test_invalid_supplied_timestamp_does_not_use_today_for_age():
+    raw = questionnaire.read_export(SAMPLE_EXPORT_PATH).iloc[[0]].copy()
+    columns, _ = questionnaire.find_columns(list(raw.columns), questionnaire.load_mapping())
+    raw[columns["timestamp"]] = "invalid"
+    today = pd.Timestamp("2026-09-07")
+    converted = questionnaire.convert(raw, today=today)
+    assert pd.isna(converted.table.iloc[0]["age"])
+    assert converted.report["unparsed_answers"]["timestamp"]["count"] == 1
+
+    raw[columns["timestamp"]] = ""
+    assert questionnaire.convert(raw, today=today).table.iloc[0]["age"] == 16
+
+
 def test_questionnaire_output_has_no_personal_data():
     data = QuestionnaireRepository(SAMPLE_EXPORT_PATH).load()
     assert len(data.frame) > 200

@@ -39,6 +39,7 @@ def load_mapping(path: Path | str = MAPPING_PATH) -> dict:
 def norm(text) -> str:
     s = str(text).replace(" ", " ").replace("–", "-").replace("—", "-")
     s = re.sub(r"\s*-\s*", "-", s)
+    s = re.sub(r"([<>])\s+(?=\d)", r"\1", s)
     return re.sub(r"\s+", " ", s).strip().lower()
 
 
@@ -103,6 +104,15 @@ def lookup(value, table: dict):
     return table.get(s, table.get(LIST_NUMBER.sub("", s), np.nan))
 
 
+def parse_dates(series: pd.Series, dayfirst: bool) -> pd.Series:
+    """Read year-first Excel dates and locale-formatted exports in the same column."""
+    values = series.astype("string").str.strip()
+    iso = values.str.match(r"\d{4}-\d{2}-\d{2}(?:\b|T)", na=False)
+    year_first = pd.to_datetime(values.where(iso), format="ISO8601", errors="coerce")
+    local = pd.to_datetime(values.where(~iso), format="mixed", dayfirst=dayfirst, errors="coerce")
+    return year_first.where(iso, local)
+
+
 def parse(series: pd.Series, spec: dict, mapping: dict) -> pd.Series:
     kind = spec["kind"]
     if kind == "hours":
@@ -110,13 +120,16 @@ def parse(series: pd.Series, spec: dict, mapping: dict) -> pd.Series:
     elif kind == "number":
         out = series.map(parse_number)
     elif kind == "scale":
-        table = scale_codes(mapping["scales"][spec["scale"]])
+        scale = spec["scale"]
+        table = scale_codes(mapping["scales"][scale])
+        for alias, option in mapping.get("scale_aliases", {}).get(scale, {}).items():
+            table[norm(alias)] = table[norm(option)]
         out = series.map(lambda v: lookup(v, table))
     elif kind == "map":
         table = {norm(k): v for k, v in mapping["value_maps"][spec["map"]].items()}
         out = series.map(lambda v: lookup(v, table))
     elif kind in ("date", "datetime"):
-        return pd.to_datetime(series, dayfirst=mapping.get("date_dayfirst", True), errors="coerce")
+        return parse_dates(series, dayfirst=mapping.get("date_dayfirst", True))
     else:
         raise ValueError(f"unknown item kind {kind!r}")
     if "range" in spec:
@@ -142,8 +155,12 @@ def derive(items: pd.DataFrame, today: pd.Timestamp | None = None) -> pd.DataFra
     out = pd.DataFrame(index=items.index)
     answered = items["timestamp"] if "timestamp" in items else pd.Series(pd.NaT, index=items.index)
     answered = answered.fillna(today or pd.Timestamp.today().normalize())
-    age = np.floor((answered - items["birth_date"]).dt.days / 365.25)
-    out["age"] = age
+    birthday = items["birth_date"].dt
+    answer_month, answer_day = answered.dt.month, answered.dt.day
+    birthday_pending = answer_month.lt(birthday.month) | (
+        answer_month.eq(birthday.month) & answer_day.lt(birthday.day)
+    )
+    out["age"] = answered.dt.year - birthday.year - birthday_pending.astype(int)
     out["gender"] = items["gender"]
     out["study_hours_per_day"] = items["study_hours"]
     out["exam_pressure"] = 1 + (items["exam_stress"] - 1) * 9 / 4                          # 1-5 -> 1-10
@@ -226,16 +243,21 @@ def convert(raw: pd.DataFrame, mapping: dict | None = None, today: pd.Timestamp 
     items = pd.DataFrame({item: parse(raw[header], mapping["items"][item], mapping)
                           for item, header in found.items()}, index=raw.index)
 
+    table = derive(items, today)
     unparsed = {}
     for item, header in found.items():
         given = raw[header].notna() & (raw[header].astype(str).str.strip() != "")
-        bad = raw.loc[given & items[item].isna(), header]
+        invalid = given & items[item].isna()
+        bad = raw.loc[invalid, header]
         if len(bad):
             unparsed[item] = {"count": int(len(bad)), "examples": sorted(map(str, bad.unique()))[:3]}
+        if item == "timestamp":
+            # An absent timestamp may use today's date. An invalid supplied date cannot determine age.
+            table.loc[invalid, "age"] = np.nan
 
     answers = [found[i] for i in found if i != "timestamp"]
     duplicate = raw[answers].duplicated()
-    table = derive(items, today)[~duplicate].reset_index(drop=True)
+    table = table[~duplicate].reset_index(drop=True)
     table.insert(0, "student_id", [f"R{i + 1:04d}" for i in range(len(table))])
     report = {"rows_raw": int(len(raw)), "duplicates_removed": int(duplicate.sum()),
               "straight_lining_rows": straight_lining_count(items, mapping),
