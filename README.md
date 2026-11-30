@@ -84,6 +84,14 @@ export SPK_REFERENCE_PATH=data/questionnaire/private/export.csv
 
 For an already formatted student table, use `SPK_REFERENCE_KIND=table` and skip the questionnaire inspection command. To apply weights from an offline expert study, calculate them using the [expert-ratings template](data/weights/expert_ratings_TEMPLATE.csv) and enter them under **Atur sendiri**.
 
+### Compare priority rankings locally
+
+```bash
+.venv/bin/python scripts/evaluate_priority.py data/questionnaire/private/export.xlsx
+```
+
+The evaluator reads the mapped questionnaire columns from the first worksheet. It trains the real-data Random Forest on development folds and compares equal-weight TOPSIS, the published data-based profile, TOPSIS with half the weight on predicted anxiety, and prediction alone. The seeded 80/20 split reserves one fifth of the labeled responses outside this comparison. Output contains aggregate metrics, and model fitting runs in memory.
+
 ## Repository layout
 
 | Path | Contents |
